@@ -682,6 +682,196 @@
   .sp-done-act .t { font-weight: 600; font-size: 13px; }
   .sp-done-act .d { color: var(--fg-muted); font-size: 11px; font-family: var(--f-mono); }
 
+  /* ========== Operator Console ========== */
+  .oc-wrap { margin: -20px -28px 0; min-height: calc(100vh - 50px); background: var(--bg); display: grid; grid-template-rows: auto 1fr; }
+  @media (max-width: 640px) { .oc-wrap { margin: -14px -14px 0; } }
+
+  /* Console top bar */
+  .oc-top { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: calc(50px + env(safe-area-inset-top, 0px)); z-index: 20; }
+  .oc-brand-trail { display: flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: 12px; color: var(--fg-muted); }
+  .oc-brand-trail .b { color: var(--fg); font-weight: 700; letter-spacing: 0.04em; }
+  .oc-brand-trail .sep { color: var(--fg-dim); }
+  .oc-panel-switch { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg-elev); font-family: var(--f-mono); font-size: 12px; cursor: pointer; }
+  .oc-panel-switch:hover { background: var(--bg-elev-2); }
+  .oc-panel-switch .dom { color: var(--fg); font-weight: 600; }
+  .oc-panel-switch .chev { color: var(--fg-dim); font-size: 10px; }
+  .oc-env-toggle { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; }
+  .oc-env-toggle button { all: unset; cursor: pointer; padding: 5px 10px; font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted); background: var(--bg); }
+  .oc-env-toggle button[data-on="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .oc-env-toggle button[data-on="true"].test { background: var(--warn); }
+  .oc-top-spacer { flex: 1; }
+  .oc-top-search { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px 5px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg-elev); font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted); cursor: pointer; min-width: 220px; }
+  .oc-top-search:hover { color: var(--fg); }
+  .oc-top-search .k { margin-left: auto; display: inline-flex; gap: 2px; }
+  .oc-visit { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg-elev); font-family: var(--f-mono); font-size: 11px; color: var(--fg); cursor: pointer; text-decoration: none; }
+  .oc-visit:hover { background: var(--bg-elev-2); }
+
+  @media (max-width: 720px) {
+    .oc-top { gap: 8px; padding: 8px 12px; flex-wrap: wrap; }
+    .oc-top-search { display: none; }
+    .oc-visit { display: none; }
+  }
+
+  /* Console grid */
+  .oc-shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100%; }
+  @media (max-width: 860px) { .oc-shell { grid-template-columns: 1fr; } }
+
+  /* Console sidebar */
+  .oc-side { background: var(--bg); border-right: 1px solid var(--border); padding: 20px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .oc-side-group { font-family: var(--f-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-dim); padding: 12px 10px 4px; }
+  .oc-side-btn { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 6px 10px; font-size: 12px; color: var(--fg-muted); border-radius: var(--radius); }
+  .oc-side-btn:hover { background: var(--bg-elev); color: var(--fg); }
+  .oc-side-btn[data-active="true"] { color: var(--fg); background: var(--accent-soft); font-weight: 500; }
+  .oc-side-btn[data-active="true"] .side-ic { color: var(--accent-text); }
+  .side-ic { width: 14px; font-family: var(--f-mono); font-size: 12px; color: var(--fg-dim); flex-shrink: 0; text-align: center; }
+  .oc-side-badge { margin-left: auto; font-family: var(--f-mono); font-size: 9px; color: var(--fg-dim); background: var(--bg-elev); padding: 1px 5px; border-radius: var(--radius-pill); }
+
+  @media (max-width: 860px) {
+    .oc-side { flex-direction: row; overflow-x: auto; padding: 8px 12px; border-right: none; border-bottom: 1px solid var(--border); position: sticky; top: calc(100px + env(safe-area-inset-top, 0px)); z-index: 9; }
+    .oc-side-group { display: none; }
+    .oc-side-btn { padding: 5px 8px; font-size: 10px; white-space: nowrap; flex-shrink: 0; }
+    .oc-side-badge { display: none; }
+  }
+
+  /* Console main */
+  .oc-main { padding: 28px 32px; min-width: 0; max-width: 980px; }
+  @media (max-width: 640px) { .oc-main { padding: 20px 14px; } }
+
+  .oc-page { display: none; }
+  .oc-page[data-active="true"] { display: block; animation: fadeIn 160ms ease-out; }
+
+  .oc-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .oc-page-head h2 { font-family: var(--f-display); font-weight: 600; font-size: 22px; letter-spacing: -0.02em; margin: 0; }
+  .oc-page-head .sub { color: var(--fg-muted); font-size: 12px; font-family: var(--f-mono); margin-top: 4px; }
+
+  /* Section cards in operator console */
+  .oc-section { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 12px; overflow: hidden; }
+  .oc-section-head { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .oc-section-head h3 { font-family: var(--f-display); font-weight: 600; font-size: 14px; letter-spacing: -0.01em; margin: 0 0 2px; }
+  .oc-section-head .d { color: var(--fg-muted); font-size: 11px; font-family: var(--f-mono); }
+  .oc-section-body { padding: 18px 20px; }
+  .oc-section-foot { padding: 12px 20px; border-top: 1px solid var(--border); background: var(--bg-elev); display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted); }
+
+  /* Welcome task grid (Overview page) */
+  .oc-welcome { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 16px; border-top: 2px solid var(--accent); }
+  .oc-welcome h2 { font-family: var(--f-display); font-weight: 600; font-size: 24px; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .oc-welcome .sub { color: var(--fg-muted); font-size: 12px; font-family: var(--f-mono); }
+  .oc-welcome-url { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 10px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius); font-family: var(--f-mono); font-size: 12px; color: var(--accent-text); }
+
+  .oc-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .oc-task { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: border-color 120ms; }
+  .oc-task:hover { border-color: var(--border-strong); }
+  .oc-task.done { background: var(--bg-elev); }
+  .oc-task.done .oc-task-check { color: var(--good); }
+  .oc-task-check { font-family: var(--f-mono); font-size: 14px; color: var(--fg-dim); font-weight: 700; }
+  .oc-task-t { font-family: var(--f-display); font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+  .oc-task-b { color: var(--fg-muted); font-size: 11px; font-family: var(--f-mono); line-height: 1.5; }
+  .oc-task-cta { font-family: var(--f-mono); font-size: 11px; color: var(--accent-text); margin-top: auto; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+
+  /* Billing tiles */
+  .oc-bill-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 12px; }
+  @media (max-width: 640px) { .oc-bill-tiles { grid-template-columns: 1fr; } }
+  .oc-bill-tile { padding: 16px 18px; background: var(--bg); border-right: 1px solid var(--border); }
+  .oc-bill-tile:last-child { border-right: none; }
+  .oc-bill-l { font-family: var(--f-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-muted); margin-bottom: 8px; }
+  .oc-bill-v { font-family: var(--f-mono); font-size: 18px; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: -0.015em; }
+  .oc-bill-v.ok { color: var(--good); }
+  .oc-bill-sub { font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); margin-top: 4px; }
+
+  .oc-plan { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .oc-plan-name { font-family: var(--f-display); font-weight: 600; font-size: 18px; letter-spacing: -0.015em; }
+  .oc-plan-price { font-family: var(--f-mono); font-size: 14px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+  .oc-plan-price .v { color: var(--fg); font-weight: 600; }
+
+  /* Usage bar */
+  .oc-usage-row { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; padding: 8px 0; align-items: center; font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+  .oc-usage-row .lbl { font-family: var(--f-body); font-size: 12px; color: var(--fg); font-variant-numeric: normal; }
+  .oc-usage-bar { grid-column: 1 / -1; height: 4px; background: var(--border-strong); border-radius: 2px; overflow: hidden; margin-bottom: 4px; }
+  .oc-usage-bar > span { display: block; height: 100%; background: var(--accent); }
+  .oc-usage-bar > span.hot { background: var(--warn); }
+  .oc-usage-bar > span.max { background: var(--danger); }
+
+  /* DNS record table (Domain page) */
+  .oc-dom-field { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 14px; }
+  .oc-dom-field input { background: var(--bg); border: 1px solid var(--border-strong); color: var(--fg); padding: 9px 12px; border-radius: var(--radius); font-family: var(--f-mono); font-size: 13px; width: 100%; }
+  .oc-dom-field input:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+  .oc-dom-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-pill); font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid; white-space: nowrap; }
+  .oc-dom-badge.ok { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, transparent); background: color-mix(in srgb, var(--good) 8%, transparent); }
+  .oc-dom-badge.pend { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+  .oc-dom-badge.err { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+
+  .oc-dns { width: 100%; border-collapse: collapse; background: var(--bg-elev-2); border: 1px dashed var(--border-strong); border-radius: var(--radius); overflow: hidden; margin-top: 10px; }
+  .oc-dns th { font-family: var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; font-size: 9px; color: var(--fg-dim); padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-weight: 500; }
+  .oc-dns td { padding: 10px 14px; font-family: var(--f-mono); font-size: 11px; color: var(--fg); border-bottom: 1px solid var(--border); }
+  .oc-dns tr:last-child td { border-bottom: none; }
+  .oc-dns .copy { cursor: pointer; color: var(--fg-dim); margin-left: 6px; }
+  .oc-dns .copy:hover { color: var(--accent-text); }
+
+  .oc-cf-cta { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: color-mix(in srgb, var(--info) 8%, transparent); border: 1px solid color-mix(in srgb, var(--info) 30%, transparent); border-radius: var(--radius); margin-top: 12px; }
+  .oc-cf-cta .lb { color: var(--fg); font-size: 12px; flex: 1; }
+  .oc-cf-cta .lb strong { color: var(--info); }
+  .oc-cf-cta .lb .d { color: var(--fg-muted); font-size: 11px; font-family: var(--f-mono); margin-top: 2px; }
+
+  /* API keys table */
+  .oc-keys { width: 100%; border-collapse: collapse; }
+  .oc-keys th { font-family: var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; font-size: 9px; color: var(--fg-dim); padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-weight: 500; background: var(--bg-elev); }
+  .oc-keys td { padding: 12px 14px; font-size: 12px; border-bottom: 1px solid var(--border); font-family: var(--f-mono); color: var(--fg); }
+  .oc-keys tr:last-child td { border-bottom: none; }
+  .oc-keys td.mono-dim { color: var(--fg-muted); }
+  .oc-keys .key-mask { letter-spacing: -1px; }
+  .oc-key-env { font-family: var(--f-mono); font-size: 9px; padding: 1px 6px; border-radius: 2px; letter-spacing: 0.08em; font-weight: 700; }
+  .oc-key-env.live { background: var(--accent); color: var(--accent-ink); }
+  .oc-key-env.test { background: var(--warn); color: var(--accent-ink); }
+
+  /* Team members */
+  .oc-team-invite { display: grid; grid-template-columns: 1fr 140px auto; gap: 8px; margin-bottom: 16px; }
+  @media (max-width: 640px) { .oc-team-invite { grid-template-columns: 1fr; } }
+  .oc-team-invite input, .oc-team-invite select { background: var(--bg); border: 1px solid var(--border-strong); color: var(--fg); padding: 8px 10px; border-radius: var(--radius); font-family: var(--f-mono); font-size: 12px; }
+  .oc-team-list { width: 100%; border-collapse: collapse; }
+  .oc-team-list td { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 12px; vertical-align: middle; }
+  .oc-team-list tr:last-child td { border-bottom: none; }
+  .oc-team-list .avatar-sm { width: 24px; height: 24px; background: var(--accent); flex-shrink: 0; display: inline-block; vertical-align: middle; margin-right: 10px; }
+  .oc-role-badge { font-family: var(--f-mono); font-size: 9px; padding: 1px 6px; border-radius: 2px; letter-spacing: 0.08em; font-weight: 600; text-transform: uppercase; }
+  .oc-role-badge.admin { background: var(--accent); color: var(--accent-ink); }
+  .oc-role-badge.member { background: var(--bg-elev-2); color: var(--fg-muted); border: 1px solid var(--border); }
+
+  /* Child panels table */
+  .oc-child-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+  .oc-child-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+  .oc-child-dom { font-family: var(--f-mono); font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .oc-child-dom.live::before { content: "●"; color: var(--good); margin-right: 6px; font-size: 10px; }
+  .oc-child-dom.setup::before { content: "◐"; color: var(--warn); margin-right: 6px; font-size: 10px; }
+  .oc-child-sub { font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .oc-child-cascade { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 6px 0; font-family: var(--f-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .oc-child-cascade .lbl { color: var(--fg-muted); }
+  .oc-child-cascade .v { color: var(--fg); }
+  .oc-child-cascade .v.pos { color: var(--good); font-weight: 600; }
+
+  /* Providers list */
+  .oc-prov-list { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg); }
+  .oc-prov-row { display: grid; grid-template-columns: 32px 1fr auto auto auto; gap: 12px; padding: 14px 18px; align-items: center; border-bottom: 1px solid var(--border); }
+  .oc-prov-row:last-child { border-bottom: none; }
+  .oc-prov-ic { width: 28px; height: 28px; background: var(--bg-elev); border-radius: var(--radius); display: inline-flex; align-items: center; justify-content: center; font-family: var(--f-mono); font-weight: 700; font-size: 11px; color: var(--accent-text); }
+  .oc-prov-ic.stack { background: var(--accent); color: var(--accent-ink); }
+  .oc-prov-ic.market { background: color-mix(in srgb, var(--info) 15%, var(--bg-elev)); color: var(--info); }
+  .oc-prov-meta .nm { font-weight: 600; font-size: 13px; }
+  .oc-prov-meta .nm .badge { font-family: var(--f-mono); font-size: 9px; padding: 1px 5px; border-radius: 2px; letter-spacing: 0.08em; font-weight: 700; margin-left: 6px; vertical-align: middle; }
+  .oc-prov-meta .nm .badge.platform { background: var(--accent); color: var(--accent-ink); }
+  .oc-prov-meta .nm .badge.verified { background: color-mix(in srgb, var(--info) 15%, transparent); color: var(--info); border: 1px solid color-mix(in srgb, var(--info) 40%, transparent); }
+  .oc-prov-meta .nm .badge.byo { background: var(--bg-elev-2); color: var(--fg-muted); border: 1px solid var(--border); }
+  .oc-prov-meta .sub { font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); margin-top: 2px; }
+  .oc-prov-stat { font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted); font-variant-numeric: tabular-nums; text-align: right; }
+  .oc-prov-stat .v { color: var(--fg); font-weight: 600; }
+  .oc-switch { position: relative; width: 36px; height: 20px; background: var(--bg-elev-2); border-radius: 100px; cursor: pointer; border: 1px solid var(--border-strong); transition: background 120ms; }
+  .oc-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: var(--fg-muted); border-radius: 50%; transition: all 120ms; }
+  .oc-switch[data-on="true"] { background: var(--accent); border-color: var(--accent); }
+  .oc-switch[data-on="true"]::after { background: var(--accent-ink); left: 18px; }
+
+  /* Danger zone */
+  .oc-danger { border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); background: color-mix(in srgb, var(--danger) 5%, transparent); }
+  .oc-danger .oc-section-head h3 { color: var(--danger); }
+  .oc-danger .oc-section-head .d { color: color-mix(in srgb, var(--danger) 60%, var(--fg-muted)); }
+
   /* ========== Mobile ≤ 640px ========== */
   @media (max-width: 640px) {
     body { font-size: 12px; }
@@ -811,6 +1001,7 @@
     <a onclick="go('platform')" aria-current="page">Platform</a>
     <a onclick="go('pricing')">Pricing</a>
     <a onclick="go('services')">Panel demo</a>
+    <a onclick="go('operator-console')">Console</a>
     <a onclick="go('status')">Status</a>
     <a onclick="go('api-docs')">API</a>
     <a onclick="go('blog')">Blog</a>
@@ -1396,7 +1587,7 @@
                 <div class="t">Connect custom domain</div>
                 <div class="d">Point your own CNAME, SSL auto-issues</div>
               </button>
-              <button class="sp-done-act">
+              <button class="sp-done-act" onclick="go('operator-console')">
                 <div class="ic">⚙</div>
                 <div class="t">Open operator console</div>
                 <div class="d">Billing, team, providers, themes</div>
@@ -1406,6 +1597,558 @@
               <strong style="color: var(--accent-text);">★ Next recommended:</strong> add Peakerr + SMMKings provider API keys in <span style="color: var(--fg);">Operator Console → Providers</span> to unlock cheap Instagram/TikTok catalog. Takes 2 minutes.
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= OPERATOR CONSOLE ======= -->
+    <section class="view" data-view-id="operator-console">
+      <div class="oc-wrap">
+        <!-- Top bar: brand trail + panel switcher + env toggle + search + visit panel -->
+        <div class="oc-top">
+          <div class="oc-brand-trail">
+            <span class="b">panelrunner</span>
+            <span class="sep">/</span>
+            <span>operator console</span>
+          </div>
+          <div class="oc-panel-switch">
+            <span class="dom">smmbeast.gg</span>
+            <span class="chev">▾</span>
+          </div>
+          <div class="oc-env-toggle">
+            <button data-on="true" class="live">● Live</button>
+            <button data-on="false" class="test">◴ Test</button>
+          </div>
+          <div class="oc-top-spacer"></div>
+          <div class="oc-top-search" onclick="openPalette()">
+            Jump anywhere...
+            <span class="k"><span class="kbd">⌘</span><span class="kbd">K</span></span>
+          </div>
+          <a class="oc-visit" onclick="go('services')">↗ Visit panel</a>
+        </div>
+
+        <div class="oc-shell">
+          <!-- Sidebar -->
+          <aside class="oc-side">
+            <div class="oc-side-group">Panel</div>
+            <button class="oc-side-btn" data-active="true" data-ocp="overview"><span class="side-ic">◐</span>Overview</button>
+            <button class="oc-side-btn" data-ocp="analytics"><span class="side-ic">◢</span>Analytics</button>
+            <button class="oc-side-btn" data-ocp="customers"><span class="side-ic">◉</span>Customers<span class="oc-side-badge">142</span></button>
+
+            <div class="oc-side-group">Marketplace</div>
+            <button class="oc-side-btn" data-ocp="providers"><span class="side-ic">⟷</span>Providers<span class="oc-side-badge">6</span></button>
+            <button class="oc-side-btn" data-ocp="stack"><span class="side-ic">★</span>Stack Services</button>
+
+            <div class="oc-side-group">Resellers</div>
+            <button class="oc-side-btn" data-ocp="childs"><span class="side-ic">⌇</span>Child panels<span class="oc-side-badge">3</span></button>
+
+            <div class="oc-side-group">Settings</div>
+            <button class="oc-side-btn" data-ocp="general"><span class="side-ic">⚙</span>General</button>
+            <button class="oc-side-btn" data-ocp="team"><span class="side-ic">◉</span>Team</button>
+            <button class="oc-side-btn" data-ocp="billing"><span class="side-ic">$</span>Billing</button>
+            <button class="oc-side-btn" data-ocp="domain"><span class="side-ic">⌧</span>Domain</button>
+            <button class="oc-side-btn" data-ocp="theme"><span class="side-ic">◑</span>Theme</button>
+            <button class="oc-side-btn" data-ocp="api"><span class="side-ic">⌾</span>API keys</button>
+            <button class="oc-side-btn" data-ocp="webhooks"><span class="side-ic">⏻</span>Webhooks</button>
+            <button class="oc-side-btn" data-ocp="danger"><span class="side-ic">✕</span>Danger zone</button>
+          </aside>
+
+          <!-- Main content -->
+          <main class="oc-main">
+            <!-- OVERVIEW -->
+            <div class="oc-page" data-ocp="overview" data-active="true">
+              <div class="oc-welcome">
+                <h2>Welcome back, krasko.</h2>
+                <div class="sub">smmbeast.gg · Operator plan · 3/3 child panels used · trial ends in 27 days</div>
+                <div class="oc-welcome-url">▶ https://smmbeast.gg · live</div>
+              </div>
+
+              <div class="oc-page-head" style="margin-top: 20px;">
+                <div>
+                  <h2>Setup checklist</h2>
+                  <div class="sub">4 of 6 done · finish these to unlock max margin</div>
+                </div>
+              </div>
+
+              <div class="oc-tasks">
+                <div class="oc-task done">
+                  <div class="oc-task-check">✓</div>
+                  <div class="oc-task-t">Panel launched</div>
+                  <div class="oc-task-b">smmbeast.panelrunner.com live since Nov 14.</div>
+                  <div class="oc-task-cta" style="color: var(--good);">COMPLETE</div>
+                </div>
+                <div class="oc-task done">
+                  <div class="oc-task-check">✓</div>
+                  <div class="oc-task-t">Custom domain connected</div>
+                  <div class="oc-task-b">smmbeast.gg → SSL issued, DNS verified.</div>
+                  <div class="oc-task-cta" style="color: var(--good);">COMPLETE</div>
+                </div>
+                <div class="oc-task done">
+                  <div class="oc-task-check">✓</div>
+                  <div class="oc-task-t">Stack Services enabled</div>
+                  <div class="oc-task-b">342 services in your catalog from our farm.</div>
+                  <div class="oc-task-cta" style="color: var(--good);">COMPLETE</div>
+                </div>
+                <div class="oc-task done">
+                  <div class="oc-task-check">✓</div>
+                  <div class="oc-task-t">First provider API key added</div>
+                  <div class="oc-task-b">Peakerr connected · $428 balance · 2,106 services.</div>
+                  <div class="oc-task-cta" style="color: var(--good);">COMPLETE</div>
+                </div>
+                <div class="oc-task" onclick="ocGo('team')">
+                  <div class="oc-task-check">○</div>
+                  <div class="oc-task-t">Invite your team</div>
+                  <div class="oc-task-b">Add teammates with Admin or Member roles.</div>
+                  <div class="oc-task-cta">INVITE →</div>
+                </div>
+                <div class="oc-task" onclick="ocGo('childs')">
+                  <div class="oc-task-check">○</div>
+                  <div class="oc-task-t">Spawn your first child panel</div>
+                  <div class="oc-task-b">Resell to your downstream operators, set their markup, collect cuts.</div>
+                  <div class="oc-task-cta">CREATE →</div>
+                </div>
+              </div>
+
+              <div class="oc-page-head" style="margin-top: 28px;">
+                <div><h2 style="font-size: 16px;">Panel activity · last 24h</h2></div>
+                <button class="btn btn-xs" onclick="ocGo('analytics')">View analytics →</button>
+              </div>
+
+              <div class="oc-bill-tiles">
+                <div class="oc-bill-tile"><div class="oc-bill-l">Orders · 24h</div><div class="oc-bill-v">1,284</div><div class="oc-bill-sub">↑ 18% vs 7d avg</div></div>
+                <div class="oc-bill-tile"><div class="oc-bill-l">Revenue · 24h</div><div class="oc-bill-v">$812.40</div><div class="oc-bill-sub">42% margin</div></div>
+                <div class="oc-bill-tile"><div class="oc-bill-l">Delivery SLA</div><div class="oc-bill-v ok">99.2%</div><div class="oc-bill-sub">7d rolling</div></div>
+              </div>
+            </div>
+
+            <!-- BILLING -->
+            <div class="oc-page" data-ocp="billing">
+              <div class="oc-page-head">
+                <div><h2>Billing & subscription</h2><div class="sub">Trial ends in 27 days · $0 charged so far</div></div>
+                <button class="btn">Download invoice</button>
+              </div>
+
+              <div class="oc-bill-tiles">
+                <div class="oc-bill-tile"><div class="oc-bill-l">Current plan</div><div class="oc-bill-v">Operator · $39/mo</div><div class="oc-bill-sub">Renews Dec 14, 2026</div></div>
+                <div class="oc-bill-tile"><div class="oc-bill-l">Next payment</div><div class="oc-bill-v">$54.00</div><div class="oc-bill-sub">$39 base + $15 × 1 extra child</div></div>
+                <div class="oc-bill-tile"><div class="oc-bill-l">Payment method</div><div class="oc-bill-v">₿ BTC wallet</div><div class="oc-bill-sub">NOWPayments auto-renew</div></div>
+              </div>
+
+              <div class="oc-section">
+                <div class="oc-section-head"><h3>Current plan</h3><div class="d">What's included on Operator</div></div>
+                <div class="oc-section-body">
+                  <div class="oc-plan">
+                    <div>
+                      <div class="oc-plan-name">Operator</div>
+                      <div style="color: var(--fg-muted); font-size: 12px; margin-top: 4px;">1 L1 panel · 3 child panels included · all gateways · 5 themes + CSS editor · priority support</div>
+                    </div>
+                    <div>
+                      <div class="oc-plan-price"><span class="v">$39</span> / month base</div>
+                      <div class="oc-plan-price">+ <span class="v">$15</span> / month per extra child</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="oc-section-foot">
+                  <span>Need more capacity? <strong style="color: var(--fg);">Upgrade to Agency</strong> for 15 child panels + white-label + dedicated workers.</span>
+                  <button class="btn btn-xs">Change plan →</button>
+                </div>
+              </div>
+
+              <div class="oc-section">
+                <div class="oc-section-head"><h3>Usage · this billing period</h3><div class="d">Resets Dec 14, 2026</div></div>
+                <div class="oc-section-body">
+                  <div class="oc-usage-row"><span class="lbl">Child panels</span><span>3 / 3 included · <strong style="color: var(--warn);">+1 extra billed</strong></span></div>
+                  <div class="oc-usage-bar"><span class="hot" style="width: 100%;"></span></div>
+
+                  <div class="oc-usage-row"><span class="lbl">Custom domains</span><span>1 / 1 included</span></div>
+                  <div class="oc-usage-bar"><span style="width: 100%;"></span></div>
+
+                  <div class="oc-usage-row"><span class="lbl">Orders routed · external providers</span><span>8,142 × 0.5% = $41 platform fee</span></div>
+                  <div class="oc-usage-bar"><span style="width: 42%;"></span></div>
+
+                  <div class="oc-usage-row"><span class="lbl">Orders routed · Stack Services</span><span>4,208 × 0% platform fee</span></div>
+                  <div class="oc-usage-bar"><span style="width: 24%;"></span></div>
+                </div>
+              </div>
+
+              <div class="oc-section">
+                <div class="oc-section-head"><h3>Payment method</h3><div class="d">What we charge your SaaS fee against</div></div>
+                <div class="oc-section-body">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                      <div style="width: 40px; height: 40px; background: var(--bg-elev-2); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-family: var(--f-mono); color: var(--accent-text); font-weight: 700;">₿</div>
+                      <div>
+                        <div style="font-weight: 600;">Bitcoin wallet via NOWPayments</div>
+                        <div style="font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted);">bc1q···j4a · auto-pays invoice 3 days before due</div>
+                      </div>
+                    </div>
+                    <div style="display: flex; gap: 6px;"><button class="btn btn-xs">Replace</button><button class="btn btn-xs">Add backup</button></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="oc-section">
+                <div class="oc-section-head"><h3>Invoices</h3></div>
+                <table class="oc-keys" style="margin: 0;">
+                  <thead><tr><th>Period</th><th>Amount</th><th>Status</th><th>Issued</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td>Nov 2026</td><td>$0.00 · trial</td><td><span class="pill pill-dim">— Trial</span></td><td class="mono-dim">Nov 14, 2026</td><td style="text-align: right;"><button class="btn btn-xs">Download</button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- DOMAIN -->
+            <div class="oc-page" data-ocp="domain">
+              <div class="oc-page-head">
+                <div><h2>Custom domain</h2><div class="sub">Serve your panel from your own domain · SSL auto-issued via Let's Encrypt</div></div>
+                <button class="btn btn-primary">+ Add domain</button>
+              </div>
+
+              <div class="oc-section">
+                <div class="oc-section-head">
+                  <h3>smmbeast.gg</h3>
+                  <div class="d">Connected Nov 15, 2026 · primary · auto-renewing SSL</div>
+                </div>
+                <div class="oc-section-body">
+                  <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
+                    <span class="oc-dom-badge ok">✓ Domain verified</span>
+                    <span class="oc-dom-badge ok">✓ SSL issued · 87 days</span>
+                    <span class="oc-dom-badge ok">✓ Serving traffic</span>
+                  </div>
+                  <div style="font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted);">Serving at <strong style="color: var(--accent-text);">https://smmbeast.gg</strong> · fallback at <strong style="color: var(--fg);">smmbeast.panelrunner.com</strong></div>
+                </div>
+                <div class="oc-section-foot">
+                  <span>Last check: 4 minutes ago · next in 56 min</span>
+                  <div style="display: flex; gap: 6px;"><button class="btn btn-xs">Re-verify</button><button class="btn btn-xs">Remove</button></div>
+                </div>
+              </div>
+
+              <div class="oc-section">
+                <div class="oc-section-head">
+                  <h3>viralhub.co</h3>
+                  <div class="d">Added 11 minutes ago · waiting for DNS propagation</div>
+                </div>
+                <div class="oc-section-body">
+                  <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
+                    <span class="oc-dom-badge pend">◴ CNAME pending</span>
+                    <span class="oc-dom-badge pend">◴ SSL queued</span>
+                  </div>
+
+                  <div style="font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted); margin-bottom: 8px;">Add these DNS records at your registrar:</div>
+
+                  <table class="oc-dns">
+                    <thead><tr><th>Type</th><th>Host</th><th>Points to</th><th>TTL</th></tr></thead>
+                    <tbody>
+                      <tr><td>CNAME</td><td>viralhub.co <span class="copy">⧉</span></td><td>cname.panelrunner.com <span class="copy">⧉</span></td><td class="mono-dim">Auto</td></tr>
+                      <tr><td>TXT</td><td>_panelrunner.viralhub.co <span class="copy">⧉</span></td><td>pnlr-verify=a7f3e9c1b8d2 <span class="copy">⧉</span></td><td class="mono-dim">Auto</td></tr>
+                    </tbody>
+                  </table>
+
+                  <div class="oc-cf-cta">
+                    <div class="lb">
+                      <strong>Using Cloudflare DNS?</strong>
+                      <div class="d">One-click sign-in and we'll add the CNAME + proxy setting automatically. Usually live in 30 seconds.</div>
+                    </div>
+                    <button class="btn btn-xs" style="border-color: var(--info); color: var(--info);">Sign into Cloudflare →</button>
+                  </div>
+                </div>
+                <div class="oc-section-foot">
+                  <span>Checking every 60s for DNS propagation... <strong style="color: var(--warn);">attempt 4 of ∞</strong></span>
+                  <div style="display: flex; gap: 6px;"><button class="btn btn-xs">Check now</button><button class="btn btn-xs">Cancel</button></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TEAM -->
+            <div class="oc-page" data-ocp="team">
+              <div class="oc-page-head">
+                <div><h2>Team</h2><div class="sub">4 members · 2 admins · 2 members</div></div>
+              </div>
+
+              <div class="oc-section">
+                <div class="oc-section-head"><h3>Invite a member</h3><div class="d">They'll get an email + link to join your operator team</div></div>
+                <div class="oc-section-body">
+                  <div class="oc-team-invite">
+                    <input type="email" placeholder="teammate@domain.com">
+                    <select><option>Admin</option><option>Member</option><option>Billing only</option></select>
+                    <button class="btn btn-primary">Send invite</button>
+                  </div>
+                  <div style="font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.06em;">★ Admins can modify billing, domains, API keys · Members can manage orders only · Billing-only sees invoices + payment method</div>
+                </div>
+              </div>
+
+              <div class="oc-section">
+                <div class="oc-section-head"><h3>Active members</h3></div>
+                <table class="oc-team-list">
+                  <tbody>
+                    <tr>
+                      <td><span class="avatar-sm"></span><strong>krasko</strong> (you)</td>
+                      <td class="mono-dim" style="font-family: var(--f-mono); font-size: 11px;">usufanoos@gmail.com</td>
+                      <td><span class="oc-role-badge admin">Owner</span></td>
+                      <td style="font-family: var(--f-mono); font-size: 11px; color: var(--fg-dim);">joined Nov 14</td>
+                      <td style="text-align: right;"><button class="btn btn-xs" disabled style="opacity: 0.4;">—</button></td>
+                    </tr>
+                    <tr>
+                      <td><span class="avatar-sm" style="background: var(--violet);"></span><strong>misha_dev</strong></td>
+                      <td class="mono-dim" style="font-family: var(--f-mono); font-size: 11px;">misha@smmbeast.gg</td>
+                      <td><span class="oc-role-badge admin">Admin</span></td>
+                      <td style="font-family: var(--f-mono); font-size: 11px; color: var(--fg-dim);">joined Nov 15</td>
+                      <td style="text-align: right;"><button class="btn btn-xs">···</button></td>
+                    </tr>
+                    <tr>
+                      <td><span class="avatar-sm" style="background: var(--info);"></span><strong>support_ana</strong></td>
+                      <td class="mono-dim" style="font-family: var(--f-mono); font-size: 11px;">ana@smmbeast.gg</td>
+                      <td><span class="oc-role-badge member">Member</span></td>
+                      <td style="font-family: var(--f-mono); font-size: 11px; color: var(--fg-dim);">joined Nov 18</td>
+                      <td style="text-align: right;"><button class="btn btn-xs">···</button></td>
+                    </tr>
+                    <tr>
+                      <td><span class="avatar-sm" style="background: var(--warn);"></span><strong>finance_dmitri</strong></td>
+                      <td class="mono-dim" style="font-family: var(--f-mono); font-size: 11px;">finance@smmbeast.gg</td>
+                      <td><span class="oc-role-badge member">Billing</span></td>
+                      <td style="font-family: var(--f-mono); font-size: 11px; color: var(--fg-dim);">pending · sent 2h ago</td>
+                      <td style="text-align: right;"><button class="btn btn-xs">Resend</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- GENERAL -->
+            <div class="oc-page" data-ocp="general">
+              <div class="oc-page-head"><div><h2>General</h2><div class="sub">Your panel's name, identity, locale</div></div></div>
+
+              <div class="oc-section">
+                <div class="oc-section-head"><h3>Panel identity</h3><div class="d">Shown to your end-customers in the browser tab and footer</div></div>
+                <div class="oc-section-body">
+                  <div class="exp-field"><label>Display name</label><input type="text" value="SMMBeast"></div>
+                  <div class="exp-field"><label>Tagline</label><input type="text" value="The cheapest SMM panel. Powered by panelrunner."></div>
+                  <div class="exp-field"><label>Support email</label><input type="email" value="support@smmbeast.gg"></div>
+                  <div class="exp-field"><label>Telegram handle</label><input type="text" value="@smmbeast"></div>
+                </div>
+                <div class="oc-section-foot"><span>All fields syncs to panel UI immediately on save</span><button class="btn btn-xs btn-primary">Save</button></div>
+              </div>
+
+              <div class="oc-section">
+                <div class="oc-section-head"><h3>Locale & currency</h3></div>
+                <div class="oc-section-body">
+                  <div class="exp-field"><label>Default currency</label><select><option>USD $ (default)</option><option>EUR €</option><option>GBP £</option><option>INR ₹</option></select></div>
+                  <div class="exp-field"><label>Timezone</label><select><option>UTC (default)</option><option>America/New_York</option><option>Europe/London</option><option>Asia/Karachi</option></select></div>
+                </div>
+                <div class="oc-section-foot"><span>Customers can override currency on checkout</span><button class="btn btn-xs btn-primary">Save</button></div>
+              </div>
+            </div>
+
+            <!-- API KEYS -->
+            <div class="oc-page" data-ocp="api">
+              <div class="oc-page-head"><div><h2>API keys</h2><div class="sub">For your end-customers to integrate with your panel · PerfectPanel v2 compatible</div></div><button class="btn btn-primary">+ Generate key</button></div>
+
+              <div class="oc-section" style="padding: 0;">
+                <div class="oc-section-head"><h3>Live keys</h3><div class="d">Charged against live wallet balance · real orders</div></div>
+                <table class="oc-keys">
+                  <thead><tr><th>Name</th><th>Key</th><th>Env</th><th>Created</th><th>Last used</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>misha_dev</strong></td><td class="mono-dim key-mask">pnlr_live_···· ···· ···· 8j4k</td><td><span class="oc-key-env live">LIVE</span></td><td class="mono-dim">Nov 15</td><td class="mono-dim">2m ago</td><td style="text-align: right;"><button class="btn btn-xs">Rotate</button></td></tr>
+                    <tr><td><strong>api_v2_prod</strong></td><td class="mono-dim key-mask">pnlr_live_···· ···· ···· qr8f</td><td><span class="oc-key-env live">LIVE</span></td><td class="mono-dim">Nov 18</td><td class="mono-dim">14 min ago</td><td style="text-align: right;"><button class="btn btn-xs">Rotate</button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="oc-section" style="padding: 0;">
+                <div class="oc-section-head"><h3>Test keys</h3><div class="d">Simulate orders without hitting real providers · $0 wallet</div></div>
+                <table class="oc-keys">
+                  <thead><tr><th>Name</th><th>Key</th><th>Env</th><th>Created</th><th>Last used</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>misha_test</strong></td><td class="mono-dim key-mask">pnlr_test_···· ···· ···· m2n4</td><td><span class="oc-key-env test">TEST</span></td><td class="mono-dim">Nov 15</td><td class="mono-dim">yesterday</td><td style="text-align: right;"><button class="btn btn-xs">Rotate</button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="oc-section">
+                <div class="oc-section-head"><h3>IP allowlist</h3><div class="d">Restrict API calls to known IPs · optional</div></div>
+                <div class="oc-section-body">
+                  <div class="exp-field"><label>Allowed IPs or CIDR blocks (comma-separated)</label><input type="text" placeholder="203.0.113.42, 198.51.100.0/24"></div>
+                </div>
+                <div class="oc-section-foot"><span>Leave blank to allow from anywhere</span><button class="btn btn-xs btn-primary">Save</button></div>
+              </div>
+            </div>
+
+            <!-- CHILD PANELS -->
+            <div class="oc-page" data-ocp="childs">
+              <div class="oc-page-head"><div><h2>Child panels</h2><div class="sub">Resellers running sub-panels under your catalog · you set the markup, collect the cut</div></div><button class="btn btn-primary">+ Create child panel</button></div>
+
+              <div class="oc-bill-tiles">
+                <div class="oc-bill-tile"><div class="oc-bill-l">Active childs</div><div class="oc-bill-v">03</div><div class="oc-bill-sub">3 of 3 included · $0 extra</div></div>
+                <div class="oc-bill-tile"><div class="oc-bill-l">Child revenue · 30d</div><div class="oc-bill-v">$1,284</div><div class="oc-bill-sub">routed through your catalog</div></div>
+                <div class="oc-bill-tile"><div class="oc-bill-l">Your cut · 30d</div><div class="oc-bill-v ok">+$412</div><div class="oc-bill-sub">32% effective margin</div></div>
+              </div>
+
+              <div class="oc-child-grid">
+                <div class="oc-child-card">
+                  <div class="oc-child-dom live">beastbros.store</div>
+                  <div class="oc-child-sub">White-label · own branding · 4 mo</div>
+                  <div class="oc-child-cascade"><span class="lbl">Your markup → them</span><span class="v">+25%</span></div>
+                  <div class="oc-child-cascade"><span class="lbl">Their markup → customer</span><span class="v">+35%</span></div>
+                  <div class="oc-child-cascade"><span class="lbl">Orders · 30d</span><span class="v">4,208</span></div>
+                  <div class="oc-child-cascade"><span class="lbl">Their revenue</span><span class="v">$682.00</span></div>
+                  <div class="oc-child-cascade"><span class="lbl">Your cut</span><span class="v pos">+$238.70</span></div>
+                  <div style="display: flex; gap: 6px; margin-top: 12px;"><button class="btn btn-xs">Manage</button><button class="btn btn-xs">Suspend</button></div>
+                </div>
+                <div class="oc-child-card">
+                  <div class="oc-child-dom live">viralhub.co</div>
+                  <div class="oc-child-sub">White-label · 2 mo</div>
+                  <div class="oc-child-cascade"><span class="lbl">Your markup → them</span><span class="v">+22%</span></div>
+                  <div class="oc-child-cascade"><span class="lbl">Their markup → customer</span><span class="v">+28%</span></div>
+                  <div class="oc-child-cascade"><span class="lbl">Orders · 30d</span><span class="v">2,414</span></div>
+                  <div class="oc-child-cascade"><span class="lbl">Their revenue</span><span class="v">$412.00</span></div>
+                  <div class="oc-child-cascade"><span class="lbl">Your cut</span><span class="v pos">+$115.40</span></div>
+                  <div style="display: flex; gap: 6px; margin-top: 12px;"><button class="btn btn-xs">Manage</button><button class="btn btn-xs">Suspend</button></div>
+                </div>
+                <div class="oc-child-card">
+                  <div class="oc-child-dom setup">boostlab.io</div>
+                  <div class="oc-child-sub">API-only · no storefront · 11 days</div>
+                  <div class="oc-child-cascade"><span class="lbl">Your markup → them</span><span class="v">+30%</span></div>
+                  <div class="oc-child-cascade"><span class="lbl">Their markup → customer</span><span class="v">+40%</span></div>
+                  <div class="oc-child-cascade"><span class="lbl">Orders · 30d</span><span class="v">1,520</span></div>
+                  <div class="oc-child-cascade"><span class="lbl">Their revenue</span><span class="v">$190.00</span></div>
+                  <div class="oc-child-cascade"><span class="lbl">Your cut</span><span class="v pos">+$58.00</span></div>
+                  <div style="display: flex; gap: 6px; margin-top: 12px;"><button class="btn btn-xs">Manage</button><button class="btn btn-xs">Finish setup</button></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PROVIDERS -->
+            <div class="oc-page" data-ocp="providers">
+              <div class="oc-page-head"><div><h2>Providers</h2><div class="sub">Who fulfills your orders · Stack Services + verified marketplace + bring-your-own</div></div><button class="btn btn-primary">+ Add provider</button></div>
+
+              <div class="oc-prov-list">
+                <div class="oc-prov-row">
+                  <div class="oc-prov-ic stack">★</div>
+                  <div class="oc-prov-meta">
+                    <div class="nm">Stack Services <span class="badge platform">PLATFORM</span></div>
+                    <div class="sub">built-in · steam farm + aggregated providers · exclusive to panelrunner</div>
+                  </div>
+                  <div class="oc-prov-stat">342 services · <span class="v">4,208</span> orders 30d</div>
+                  <div class="oc-prov-stat" style="color: var(--good);">0% fee</div>
+                  <div class="oc-switch" data-on="true"></div>
+                </div>
+                <div class="oc-prov-row">
+                  <div class="oc-prov-ic market">V</div>
+                  <div class="oc-prov-meta">
+                    <div class="nm">GoldSMM Pro <span class="badge verified">VERIFIED</span></div>
+                    <div class="sub">marketplace provider · instagram + tiktok specialist · $199/mo + 3%</div>
+                  </div>
+                  <div class="oc-prov-stat">1,842 services · <span class="v">1,204</span> orders 30d</div>
+                  <div class="oc-prov-stat">3% fee</div>
+                  <div class="oc-switch" data-on="true"></div>
+                </div>
+                <div class="oc-prov-row">
+                  <div class="oc-prov-ic">P</div>
+                  <div class="oc-prov-meta">
+                    <div class="nm">Peakerr <span class="badge byo">BYO KEY</span></div>
+                    <div class="sub">peakerr.com · your API key · $428.20 upstream balance</div>
+                  </div>
+                  <div class="oc-prov-stat">2,106 services · <span class="v">812</span> orders 30d</div>
+                  <div class="oc-prov-stat">0.5% fee</div>
+                  <div class="oc-switch" data-on="true"></div>
+                </div>
+                <div class="oc-prov-row">
+                  <div class="oc-prov-ic">S</div>
+                  <div class="oc-prov-meta">
+                    <div class="nm">SMMKings <span class="badge byo">BYO KEY</span></div>
+                    <div class="sub">smmkings.com · your API key · $182.40 upstream balance</div>
+                  </div>
+                  <div class="oc-prov-stat">1,214 services · <span class="v">604</span> orders 30d</div>
+                  <div class="oc-prov-stat">0.5% fee</div>
+                  <div class="oc-switch" data-on="true"></div>
+                </div>
+                <div class="oc-prov-row">
+                  <div class="oc-prov-ic">J</div>
+                  <div class="oc-prov-meta">
+                    <div class="nm">JAP (JustAnotherPanel) <span class="badge byo">BYO KEY</span></div>
+                    <div class="sub">justanotherpanel.com · your API key · $64.80 balance · degraded uptime 96.1%</div>
+                  </div>
+                  <div class="oc-prov-stat">548 services · <span class="v">42</span> orders 30d</div>
+                  <div class="oc-prov-stat">0.5% fee</div>
+                  <div class="oc-switch" data-on="false"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- THEME -->
+            <div class="oc-page" data-ocp="theme">
+              <div class="oc-page-head"><div><h2>Theme</h2><div class="sub">Visual identity of your panel · live-preview changes before saving</div></div></div>
+
+              <div class="oc-section">
+                <div class="oc-section-head"><h3>Active theme</h3><div class="d">What your end-customers see right now</div></div>
+                <div class="oc-section-body">
+                  <div class="sp-theme-grid">
+                    <div class="sp-theme" data-sel="true"><div class="sp-theme-prev noir"></div><div class="sp-theme-info"><div class="sp-theme-name">Noir</div><div class="sp-theme-tag">Active</div></div></div>
+                    <div class="sp-theme"><div class="sp-theme-prev terminal"></div><div class="sp-theme-info"><div class="sp-theme-name">Terminal</div><div class="sp-theme-tag">Preview</div></div></div>
+                    <div class="sp-theme"><div class="sp-theme-prev arcade"></div><div class="sp-theme-info"><div class="sp-theme-name">Arcade</div><div class="sp-theme-tag">Preview</div></div></div>
+                    <div class="sp-theme"><div class="sp-theme-prev clean"></div><div class="sp-theme-info"><div class="sp-theme-name">Clean</div><div class="sp-theme-tag">Preview</div></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="oc-section">
+                <div class="oc-section-head"><h3>Brand</h3><div class="d">Logo, name, favicon</div></div>
+                <div class="oc-section-body">
+                  <div class="exp-field"><label>Panel logo (SVG preferred · 240×64 max)</label><input type="text" placeholder="Upload or paste URL..."></div>
+                  <div class="exp-field"><label>Accent color override</label><input type="text" value="#d6ff3a" style="font-family: var(--f-mono); color: var(--accent-text);"></div>
+                  <div class="exp-field"><label>Favicon (ICO · 32×32)</label><input type="text" placeholder="Upload or paste URL..."></div>
+                </div>
+                <div class="oc-section-foot"><span>Changes preview live · saved only on click</span><button class="btn btn-xs btn-primary">Save branding</button></div>
+              </div>
+
+              <div class="oc-section">
+                <div class="oc-section-head"><h3>Custom CSS</h3><div class="d">Overrides on top of your chosen theme · injected last · validated before save</div></div>
+                <div class="oc-section-body">
+                  <textarea class="mass-textarea" style="font-family: var(--f-mono); font-size: 11px;" placeholder="/* Override any token or rule */
+:root { --accent: #ff5c3b; }
+.svc-name { font-weight: 700; }"></textarea>
+                </div>
+                <div class="oc-section-foot"><span>Max 32KB · last saved yesterday</span><button class="btn btn-xs btn-primary">Save CSS</button></div>
+              </div>
+            </div>
+
+            <!-- WEBHOOKS -->
+            <div class="oc-page" data-ocp="webhooks">
+              <div class="oc-page-head"><div><h2>Webhooks</h2><div class="sub">Push order events to your systems · signed with HMAC-SHA256 · auto-retry 5× on 5xx</div></div><button class="btn btn-primary">+ Add endpoint</button></div>
+
+              <div class="oc-section" style="padding: 0;">
+                <div class="oc-section-head"><h3>Active endpoints</h3></div>
+                <table class="oc-keys">
+                  <thead><tr><th>URL</th><th>Events</th><th>Last delivery</th><th>Success rate</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td style="font-family: var(--f-mono); font-size: 11px;">https://smmbeast.gg/api/webhook/panelrunner</td><td class="mono-dim">order.* · refill.*</td><td class="mono-dim">4s ago</td><td style="color: var(--good); font-weight: 600;">99.4%</td><td style="text-align: right;"><button class="btn btn-xs">Logs</button></td></tr>
+                    <tr><td style="font-family: var(--f-mono); font-size: 11px;">https://discord.com/api/webhooks/···/pnlr</td><td class="mono-dim">order.complete</td><td class="mono-dim">12m ago</td><td style="color: var(--good); font-weight: 600;">100%</td><td style="text-align: right;"><button class="btn btn-xs">Logs</button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- DANGER ZONE -->
+            <div class="oc-page" data-ocp="danger">
+              <div class="oc-page-head"><div><h2>Danger zone</h2><div class="sub">Everything here is irreversible · think twice</div></div></div>
+
+              <div class="oc-section oc-danger">
+                <div class="oc-section-head"><h3>Export panel data</h3><div class="d">Full Postgres dump · orders, customers, catalog, configuration · delivered via signed URL</div></div>
+                <div class="oc-section-foot"><span>Last export: never</span><button class="btn btn-xs">Request export</button></div>
+              </div>
+
+              <div class="oc-section oc-danger">
+                <div class="oc-section-head"><h3>Transfer ownership</h3><div class="d">Hand this panel to another panelrunner account · they take over billing + control</div></div>
+                <div class="oc-section-foot"><span>Requires confirmation from both sides</span><button class="btn btn-xs btn-danger">Transfer...</button></div>
+              </div>
+
+              <div class="oc-section oc-danger">
+                <div class="oc-section-head"><h3>Delete panel</h3><div class="d">Panel + all orders + all customers + catalog overrides permanently deleted after a 30-day grace period</div></div>
+                <div class="oc-section-foot"><span>Must type "<strong style="color: var(--danger);">delete smmbeast</strong>" to confirm</span><button class="btn btn-xs btn-danger">Delete panel...</button></div>
+              </div>
+            </div>
+          </main>
         </div>
       </div>
     </section>
@@ -2636,6 +3379,21 @@ curl -X POST https://stack.gg/api/v2 \
   function prevStep() { if (currentStep > 1) goStep(currentStep - 1); }
   function pickPlan(el) { el.parentElement.querySelectorAll('.sp-plan').forEach(x => x.dataset.sel = 'false'); el.dataset.sel = 'true'; }
   function pickTheme(el) { el.parentElement.querySelectorAll('.sp-theme').forEach(x => x.dataset.sel = 'false'); el.dataset.sel = 'true'; }
+  // ----- Operator console sub-page nav -----
+  function ocGo(page) {
+    document.querySelectorAll('.oc-page').forEach(p => p.dataset.active = (p.dataset.ocp === page).toString());
+    document.querySelectorAll('.oc-side-btn').forEach(b => b.dataset.active = (b.dataset.ocp === page).toString());
+    document.querySelector('.oc-main')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.oc-side-btn');
+    if (btn && btn.dataset.ocp) ocGo(btn.dataset.ocp);
+    const envBtn = e.target.closest('.oc-env-toggle button');
+    if (envBtn) { envBtn.parentElement.querySelectorAll('button').forEach(b => b.dataset.on = 'false'); envBtn.dataset.on = 'true'; }
+    const sw = e.target.closest('.oc-switch');
+    if (sw) sw.dataset.on = (sw.dataset.on === 'false').toString();
+  });
+
   function launchPanel() {
     goStep(5);
     // reset animation
