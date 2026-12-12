@@ -578,6 +578,110 @@
   .pr-addon-v { font-family: var(--f-mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .pr-addon-b { color: var(--fg-dim); font-size: 11px; margin-top: 4px; font-family: var(--f-mono); }
 
+  /* ========== Signup wizard ========== */
+  .sp-wrap { max-width: 720px; margin: 0 auto; padding: 32px 0; }
+  .sp-progress { display: flex; gap: 4px; margin-bottom: 32px; padding: 0 4px; }
+  .sp-step-pill { flex: 1; display: flex; flex-direction: column; gap: 6px; cursor: pointer; opacity: 0.5; transition: opacity 160ms; }
+  .sp-step-pill[data-done="true"], .sp-step-pill[data-active="true"] { opacity: 1; }
+  .sp-step-pill[data-skippable="false"] { cursor: default; }
+  .sp-step-bar { height: 3px; background: var(--border-strong); border-radius: 2px; }
+  .sp-step-pill[data-done="true"] .sp-step-bar { background: var(--accent); }
+  .sp-step-pill[data-active="true"] .sp-step-bar { background: var(--accent); }
+  .sp-step-l { font-family: var(--f-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted); display: flex; justify-content: space-between; }
+  .sp-step-pill[data-done="true"] .sp-step-l, .sp-step-pill[data-active="true"] .sp-step-l { color: var(--fg); }
+  .sp-step-pill .num { color: var(--fg-dim); }
+  .sp-step-pill[data-done="true"] .num::after { content: " ✓"; color: var(--accent-text); }
+
+  .sp-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px; min-height: 400px; display: flex; flex-direction: column; }
+  @media (max-width: 640px) { .sp-card { padding: 20px; min-height: 340px; } }
+
+  .sp-step { display: none; flex-direction: column; gap: 20px; flex: 1; }
+  .sp-step[data-active="true"] { display: flex; animation: fadeIn 200ms ease-out; }
+
+  .sp-head h2 { font-family: var(--f-display); font-weight: 600; font-size: 24px; letter-spacing: -0.02em; margin: 0 0 6px; }
+  .sp-head p { color: var(--fg-muted); font-size: 13px; margin: 0; }
+
+  .sp-form { display: flex; flex-direction: column; gap: 14px; }
+  .sp-divider { display: flex; align-items: center; gap: 12px; color: var(--fg-dim); font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; margin: 8px 0; }
+  .sp-divider::before, .sp-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+  .sso-btn { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 11px 16px; border: 1px solid var(--border-strong); border-radius: var(--radius); font-size: 13px; font-weight: 500; color: var(--fg); background: var(--bg-elev); }
+  .sso-btn:hover { background: var(--bg-elev-2); }
+  .sso-ic { color: var(--violet); font-weight: 700; font-family: var(--f-mono); }
+
+  /* Subdomain picker */
+  .sp-sub-pick { display: flex; align-items: stretch; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; }
+  .sp-sub-pick input { border: none; background: var(--bg); color: var(--fg); padding: 10px 12px; font-family: var(--f-mono); font-size: 13px; flex: 1; outline: none; }
+  .sp-sub-pick .suf { background: var(--bg-elev); color: var(--fg-muted); padding: 10px 12px; font-family: var(--f-mono); font-size: 13px; border-left: 1px solid var(--border); }
+  .sp-sub-pick.ok { border-color: var(--good); }
+  .sp-sub-pick.err { border-color: var(--danger); }
+  .sp-sub-status { font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+  .sp-sub-status.ok { color: var(--good); }
+  .sp-sub-status.err { color: var(--danger); }
+
+  /* Plan picker grid (3 options in signup) */
+  .sp-plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 640px) { .sp-plan-grid { grid-template-columns: 1fr; } }
+  .sp-plan { cursor: pointer; border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .sp-plan:hover { border-color: var(--fg-dim); }
+  .sp-plan[data-sel="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .sp-plan .nm { font-family: var(--f-display); font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+  .sp-plan .pr { font-family: var(--f-mono); font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .sp-plan .pr .u { font-size: 10px; color: var(--fg-muted); font-weight: 400; }
+  .sp-plan .bl { font-family: var(--f-mono); font-size: 10px; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .sp-plan .promo { font-family: var(--f-mono); font-size: 9px; color: var(--accent-ink); background: var(--accent); padding: 1px 5px; border-radius: 2px; display: inline-block; align-self: flex-start; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* Theme picker */
+  .sp-theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 640px) { .sp-theme-grid { grid-template-columns: 1fr; } }
+  .sp-theme { cursor: pointer; border: 1.5px solid var(--border-strong); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; }
+  .sp-theme[data-sel="true"] { border-color: var(--accent); }
+  .sp-theme-prev { height: 100px; position: relative; display: flex; align-items: center; justify-content: center; font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .sp-theme-prev.noir { background: #0a0a0a; color: #d6ff3a; border-bottom: 1px solid #1f1f1f; }
+  .sp-theme-prev.noir::before { content: "▮▮▮  ▪▪▪▪▪▪  ─────"; position: absolute; top: 12px; left: 12px; right: 12px; color: #d6ff3a; font-size: 9px; letter-spacing: 1px; text-align: left; }
+  .sp-theme-prev.terminal { background: #0f0f0f; color: #88e85a; font-family: 'JetBrains Mono', monospace; }
+  .sp-theme-prev.terminal::before { content: "~/panel $ "; position: absolute; top: 12px; left: 12px; color: #88e85a; font-size: 10px; text-align: left; }
+  .sp-theme-prev.arcade { background: #19131f; color: #ff5c3b; }
+  .sp-theme-prev.arcade::before { content: "◆  ◆  ◆  ◆  ◆"; position: absolute; top: 12px; left: 12px; right: 12px; color: #ff5c3b; font-size: 11px; text-align: left; letter-spacing: 6px; }
+  .sp-theme-prev.clean { background: #ffffff; color: #0c0c0c; border-bottom: 1px solid #e2e2e2; }
+  .sp-theme-prev.clean::before { content: "☰    panelrunner    ⌕    ⚙"; position: absolute; top: 12px; left: 12px; right: 12px; color: #4a6b00; font-size: 10px; text-align: left; letter-spacing: 1px; }
+  .sp-theme-info { padding: 10px 14px; background: var(--bg); display: flex; justify-content: space-between; align-items: center; }
+  .sp-theme-name { font-weight: 600; font-size: 13px; }
+  .sp-theme-tag { font-family: var(--f-mono); font-size: 9px; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* Nav bar */
+  .sp-nav { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 24px; border-top: 1px solid var(--border); }
+  .sp-nav-l { font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+  .sp-nav-r { display: flex; gap: 8px; }
+
+  /* Launch animation step */
+  .sp-launch { background: var(--bg); padding: 32px; border-radius: var(--radius-lg); font-family: var(--f-mono); font-size: 12px; color: var(--fg-muted); line-height: 1.9; min-height: 300px; }
+  .sp-launch .ln { display: flex; gap: 10px; opacity: 0; animation: launchIn 0.4s ease-out forwards; }
+  .sp-launch .ln .ic { width: 16px; color: var(--accent-text); font-weight: 700; }
+  .sp-launch .ln .lbl { color: var(--fg); flex: 1; }
+  .sp-launch .ln .v { color: var(--fg-dim); }
+  .sp-launch .ln:nth-child(1) { animation-delay: 0.15s; }
+  .sp-launch .ln:nth-child(2) { animation-delay: 0.65s; }
+  .sp-launch .ln:nth-child(3) { animation-delay: 1.3s; }
+  .sp-launch .ln:nth-child(4) { animation-delay: 2.0s; }
+  .sp-launch .ln:nth-child(5) { animation-delay: 2.7s; }
+  .sp-launch .ln:nth-child(6) { animation-delay: 3.4s; }
+  .sp-launch .ln:nth-child(7) { animation-delay: 4.0s; }
+  .sp-launch .ln:nth-child(8) { animation-delay: 4.6s; color: var(--accent-text); }
+  @keyframes launchIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* Done step */
+  .sp-done-tick { width: 60px; height: 60px; border: 2px solid var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent-text); font-size: 28px; font-weight: 700; margin: 0 auto 20px; }
+  .sp-done-url { font-family: var(--f-mono); font-size: 16px; background: var(--bg-elev); border: 1px solid var(--border-strong); padding: 12px 16px; border-radius: var(--radius); display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+  .sp-done-url .u { color: var(--accent-text); font-weight: 600; }
+  .sp-done-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 640px) { .sp-done-actions { grid-template-columns: 1fr; } }
+  .sp-done-act { cursor: pointer; border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 16px; background: var(--bg-elev); display: flex; flex-direction: column; gap: 6px; text-align: left; }
+  .sp-done-act:hover { border-color: var(--accent); }
+  .sp-done-act .ic { color: var(--accent-text); font-family: var(--f-mono); font-size: 14px; font-weight: 700; }
+  .sp-done-act .t { font-weight: 600; font-size: 13px; }
+  .sp-done-act .d { color: var(--fg-muted); font-size: 11px; font-family: var(--f-mono); }
+
   /* ========== Mobile ≤ 640px ========== */
   @media (max-width: 640px) {
     body { font-size: 12px; }
@@ -761,7 +865,7 @@
           <h1 class="lp-h1">Launch your SMM panel in five minutes. Keep <em>the margin</em>. Own the stack.</h1>
           <p class="lp-sub">panelrunner is the only panel-as-a-service with a first-party Steam bot farm, a modern SPA front-end, and transparent pricing. Migrate from PerfectPanel in ten minutes — your tenants' API keys keep working.</p>
           <div class="lp-cta-row">
-            <button class="btn btn-primary" onclick="go('pricing')">Launch your panel →</button>
+            <button class="btn btn-primary" onclick="go('signup'); goStep(1);">Launch your panel →</button>
             <button class="btn" onclick="go('services')">See a live panel demo</button>
           </div>
           <div class="lp-badge-row">
@@ -987,7 +1091,7 @@
             <li class="no">Child panels</li>
             <li class="no">Marketplace listing</li>
           </ul>
-          <button class="btn pr-cta">Start free 30d</button>
+          <button class="btn pr-cta" onclick="go('signup'); goStep(1);">Start free 30d</button>
         </div>
 
         <div class="pr-card hero">
@@ -1005,7 +1109,7 @@
             <li>API v2 + webhooks</li>
             <li>Priority Telegram support</li>
           </ul>
-          <button class="btn btn-primary pr-cta">Start free 30d →</button>
+          <button class="btn btn-primary pr-cta" onclick="go('signup'); goStep(1);">Start free 30d →</button>
         </div>
 
         <div class="pr-card">
@@ -1023,7 +1127,7 @@
             <li>Marketplace listing · verified tier</li>
             <li>SLA 99.9% uptime</li>
           </ul>
-          <button class="btn pr-cta">Start free 30d</button>
+          <button class="btn pr-cta" onclick="go('signup'); goStep(1);">Start free 30d</button>
         </div>
 
         <div class="pr-card">
@@ -1066,6 +1170,242 @@
         <div style="display: flex; gap: 10px;">
           <button class="btn">Talk to us on Telegram</button>
           <button class="btn btn-primary" onclick="go('services')">See the panel demo →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= SIGNUP / LAUNCH A PANEL ======= -->
+    <section class="view" data-view-id="signup">
+      <div class="sp-wrap">
+        <div class="sp-progress">
+          <div class="sp-step-pill" data-step="1" data-active="true" data-done="false" onclick="goStep(1)">
+            <div class="sp-step-bar"></div>
+            <div class="sp-step-l"><span class="num">01</span><span>Account</span></div>
+          </div>
+          <div class="sp-step-pill" data-step="2" data-active="false" data-done="false" onclick="goStep(2)">
+            <div class="sp-step-bar"></div>
+            <div class="sp-step-l"><span class="num">02</span><span>Panel</span></div>
+          </div>
+          <div class="sp-step-pill" data-step="3" data-active="false" data-done="false" onclick="goStep(3)">
+            <div class="sp-step-bar"></div>
+            <div class="sp-step-l"><span class="num">03</span><span>Plan</span></div>
+          </div>
+          <div class="sp-step-pill" data-step="4" data-active="false" data-done="false" onclick="goStep(4)">
+            <div class="sp-step-bar"></div>
+            <div class="sp-step-l"><span class="num">04</span><span>Theme</span></div>
+          </div>
+          <div class="sp-step-pill" data-step="5" data-active="false" data-done="false" data-skippable="false">
+            <div class="sp-step-bar"></div>
+            <div class="sp-step-l"><span class="num">05</span><span>Launching</span></div>
+          </div>
+          <div class="sp-step-pill" data-step="6" data-active="false" data-done="false" data-skippable="false">
+            <div class="sp-step-bar"></div>
+            <div class="sp-step-l"><span class="num">06</span><span>Done</span></div>
+          </div>
+        </div>
+
+        <div class="sp-card">
+          <!-- Step 1: Account -->
+          <div class="sp-step" data-step="1" data-active="true">
+            <div class="sp-head">
+              <h2>Create your account</h2>
+              <p>One account runs all your panels. Email + password, or sign in with Discord — operators live there anyway.</p>
+            </div>
+            <div class="sp-form">
+              <button class="sso-btn"><span class="sso-ic">⧈</span> Continue with Discord</button>
+              <div class="sp-divider">or</div>
+              <div class="exp-field">
+                <label>Email</label>
+                <input type="email" placeholder="you@yourdomain.com">
+              </div>
+              <div class="exp-field">
+                <label>Password · 12+ chars</label>
+                <input type="password" placeholder="choose a strong password">
+              </div>
+              <div style="font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.06em;">
+                ★ No credit card required to start. Pay only when you're ready to go live.
+              </div>
+            </div>
+            <div class="sp-nav">
+              <div class="sp-nav-l">Step 1 of 4</div>
+              <div class="sp-nav-r">
+                <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Panel name + subdomain -->
+          <div class="sp-step" data-step="2">
+            <div class="sp-head">
+              <h2>Name your panel</h2>
+              <p>Pick a subdomain to start. You can connect a custom domain later from your operator console.</p>
+            </div>
+            <div class="sp-form">
+              <div class="exp-field">
+                <label>Panel display name</label>
+                <input type="text" value="SMMBeast" placeholder="e.g. SMMBeast, ViralHub, BoostLab">
+              </div>
+              <div class="exp-field">
+                <label>Subdomain</label>
+                <div class="sp-sub-pick ok">
+                  <input type="text" value="smmbeast">
+                  <div class="suf">.panelrunner.com</div>
+                </div>
+                <div class="sp-sub-status ok">✓ Available · reserved for 30 minutes</div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: var(--bg-elev); border-radius: var(--radius); border: 1px dashed var(--border-strong);">
+                <label style="font-family: var(--f-mono); font-size: 11px; color: var(--fg); display: flex; align-items: center; gap: 8px;">
+                  <input type="checkbox" style="width: auto;"> I have a custom domain to connect now
+                </label>
+                <div style="font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim);">You can also do this later from Settings → Domain. SSL auto-issues in ~60 seconds.</div>
+              </div>
+            </div>
+            <div class="sp-nav">
+              <div class="sp-nav-l">Step 2 of 4</div>
+              <div class="sp-nav-r">
+                <button class="btn" onclick="prevStep()">← Back</button>
+                <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Plan -->
+          <div class="sp-step" data-step="3">
+            <div class="sp-head">
+              <h2>Pick your plan</h2>
+              <p>Every plan ships every feature. The difference is capacity — child panels, custom domains, dedicated worker pools. 30 days free, cancel anytime.</p>
+            </div>
+            <div class="sp-plan-grid">
+              <div class="sp-plan" onclick="pickPlan(this)">
+                <div class="nm">Solo</div>
+                <div class="pr">$19<span class="u">/mo</span></div>
+                <div class="bl">1 panel · 0 childs · 5 providers</div>
+              </div>
+              <div class="sp-plan" data-sel="true" onclick="pickPlan(this)">
+                <div class="promo">30 days free</div>
+                <div class="nm">Operator</div>
+                <div class="pr">$39<span class="u">/mo</span></div>
+                <div class="bl">1 panel · 3 childs · everything</div>
+              </div>
+              <div class="sp-plan" onclick="pickPlan(this)">
+                <div class="nm">Agency</div>
+                <div class="pr">$99<span class="u">/mo</span></div>
+                <div class="bl">1 panel · 15 childs · white-label</div>
+              </div>
+            </div>
+            <div style="font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-top: -4px;">
+              Need Infra tier? <span style="color: var(--accent-text); cursor: pointer;">Talk to us →</span>
+            </div>
+            <div class="sp-nav">
+              <div class="sp-nav-l">Step 3 of 4</div>
+              <div class="sp-nav-r">
+                <button class="btn" onclick="prevStep()">← Back</button>
+                <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Theme -->
+          <div class="sp-step" data-step="4">
+            <div class="sp-head">
+              <h2>Choose your look</h2>
+              <p>Pick a starting theme. Customize colors, upload a logo, and tweak CSS later in Theme Editor.</p>
+            </div>
+            <div class="sp-theme-grid">
+              <div class="sp-theme" data-sel="true" onclick="pickTheme(this)">
+                <div class="sp-theme-prev noir"></div>
+                <div class="sp-theme-info">
+                  <div class="sp-theme-name">Noir</div>
+                  <div class="sp-theme-tag">Dark · acid lime</div>
+                </div>
+              </div>
+              <div class="sp-theme" onclick="pickTheme(this)">
+                <div class="sp-theme-prev terminal"></div>
+                <div class="sp-theme-info">
+                  <div class="sp-theme-name">Terminal</div>
+                  <div class="sp-theme-tag">Mono · phosphor green</div>
+                </div>
+              </div>
+              <div class="sp-theme" onclick="pickTheme(this)">
+                <div class="sp-theme-prev arcade"></div>
+                <div class="sp-theme-info">
+                  <div class="sp-theme-name">Arcade</div>
+                  <div class="sp-theme-tag">Plum · vermilion</div>
+                </div>
+              </div>
+              <div class="sp-theme" onclick="pickTheme(this)">
+                <div class="sp-theme-prev clean"></div>
+                <div class="sp-theme-info">
+                  <div class="sp-theme-name">Clean</div>
+                  <div class="sp-theme-tag">Light · olive accent</div>
+                </div>
+              </div>
+            </div>
+            <div class="sp-nav">
+              <div class="sp-nav-l">Step 4 of 4 · last one</div>
+              <div class="sp-nav-r">
+                <button class="btn" onclick="prevStep()">← Back</button>
+                <button class="btn btn-primary" onclick="launchPanel()">Launch my panel →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 5: Launching animation -->
+          <div class="sp-step" data-step="5">
+            <div class="sp-head">
+              <h2>Launching smmbeast.panelrunner.com</h2>
+              <p>Provisioning your panel. This usually takes about 30 seconds.</p>
+            </div>
+            <div class="sp-launch" id="sp-launch-log">
+              <div class="ln"><span class="ic">✓</span><span class="lbl">Account created</span><span class="v">a1b2c3d4-5e6f</span></div>
+              <div class="ln"><span class="ic">✓</span><span class="lbl">Subdomain reserved</span><span class="v">smmbeast.panelrunner.com</span></div>
+              <div class="ln"><span class="ic">✓</span><span class="lbl">SSL certificate issued</span><span class="v">Let's Encrypt · 90 days</span></div>
+              <div class="ln"><span class="ic">✓</span><span class="lbl">Database schema provisioned</span><span class="v">panel_0147 · Postgres RLS</span></div>
+              <div class="ln"><span class="ic">✓</span><span class="lbl">Catalog seeded</span><span class="v">342 Stack Services + 3,868 resold</span></div>
+              <div class="ln"><span class="ic">✓</span><span class="lbl">Theme applied</span><span class="v">noir</span></div>
+              <div class="ln"><span class="ic">✓</span><span class="lbl">Payment gateways attached</span><span class="v">NOWPayments (default)</span></div>
+              <div class="ln"><span class="ic">✓</span><span class="lbl">Your panel is live.</span><span class="v">▶</span></div>
+            </div>
+            <div class="sp-nav">
+              <div class="sp-nav-l" id="sp-launch-timer">Provisioning · elapsed 0s</div>
+              <div class="sp-nav-r">
+                <button class="btn btn-primary" onclick="goStep(6)" id="sp-launch-cta" disabled style="opacity: 0.4;">Open my panel →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 6: Done -->
+          <div class="sp-step" data-step="6">
+            <div class="sp-head" style="text-align: center;">
+              <div class="sp-done-tick">✓</div>
+              <h2>Your panel is live.</h2>
+              <p>Open it, start adding services, invite your team. The 30-day trial starts now — no card charged.</p>
+            </div>
+            <div class="sp-done-url">
+              <span class="u">https://smmbeast.panelrunner.com</span>
+              <button class="btn btn-xs" onclick="toast('Copied', 'Panel URL in clipboard')">Copy</button>
+            </div>
+            <div class="sp-done-actions">
+              <button class="sp-done-act" onclick="go('services')">
+                <div class="ic">▶</div>
+                <div class="t">Open my panel</div>
+                <div class="d">See your catalog, place a test order</div>
+              </button>
+              <button class="sp-done-act">
+                <div class="ic">⌧</div>
+                <div class="t">Connect custom domain</div>
+                <div class="d">Point your own CNAME, SSL auto-issues</div>
+              </button>
+              <button class="sp-done-act">
+                <div class="ic">⚙</div>
+                <div class="t">Open operator console</div>
+                <div class="d">Billing, team, providers, themes</div>
+              </button>
+            </div>
+            <div style="margin-top: 16px; padding: 14px 16px; background: var(--bg-elev); border: 1px dashed var(--border-strong); border-radius: var(--radius); font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted);">
+              <strong style="color: var(--accent-text);">★ Next recommended:</strong> add Peakerr + SMMKings provider API keys in <span style="color: var(--fg);">Operator Console → Providers</span> to unlock cheap Instagram/TikTok catalog. Takes 2 minutes.
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -2277,4 +2617,44 @@ curl -X POST https://stack.gg/api/v2 \
   // live ticker
   let n = 14382947;
   setInterval(() => { n += Math.floor(Math.random() * 6) + 1; const el = document.getElementById('live-count'); if (el) el.textContent = n.toLocaleString(); }, 1600);
+
+  // ----- Signup wizard -----
+  let currentStep = 1;
+  function goStep(n) {
+    // allow jump back only to prior real steps (1-4) via progress pills
+    const pill = document.querySelector(`.sp-step-pill[data-step="${n}"]`);
+    if (pill && pill.dataset.skippable === 'false' && n !== currentStep) return;
+    currentStep = n;
+    document.querySelectorAll('.sp-step').forEach(s => s.dataset.active = (parseInt(s.dataset.step) === n).toString());
+    document.querySelectorAll('.sp-step-pill').forEach(p => {
+      const s = parseInt(p.dataset.step);
+      p.dataset.active = (s === n).toString();
+      p.dataset.done = (s < n).toString();
+    });
+  }
+  function nextStep() { if (currentStep < 6) goStep(currentStep + 1); }
+  function prevStep() { if (currentStep > 1) goStep(currentStep - 1); }
+  function pickPlan(el) { el.parentElement.querySelectorAll('.sp-plan').forEach(x => x.dataset.sel = 'false'); el.dataset.sel = 'true'; }
+  function pickTheme(el) { el.parentElement.querySelectorAll('.sp-theme').forEach(x => x.dataset.sel = 'false'); el.dataset.sel = 'true'; }
+  function launchPanel() {
+    goStep(5);
+    // reset animation
+    const log = document.getElementById('sp-launch-log');
+    if (log) { const clone = log.cloneNode(true); log.parentNode.replaceChild(clone, log); }
+    // tick elapsed timer
+    const timerEl = document.getElementById('sp-launch-timer');
+    const ctaEl = document.getElementById('sp-launch-cta');
+    let t = 0;
+    const int = setInterval(() => {
+      t++;
+      if (timerEl) timerEl.textContent = `Provisioning · elapsed ${t}s`;
+      if (t >= 6 && ctaEl) {
+        ctaEl.disabled = false;
+        ctaEl.style.opacity = '1';
+        if (timerEl) timerEl.textContent = `Ready in 5.4s · all systems operational`;
+        clearInterval(int);
+        setTimeout(() => { if (currentStep === 5) goStep(6); }, 1200);
+      }
+    }, 1000);
+  }
 </script>
