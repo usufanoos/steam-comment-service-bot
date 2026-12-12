@@ -1,0 +1,2280 @@
+<title>panelrunner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #0a0a0a; --bg-elev: #111111; --bg-elev-2: #171717; --bg-row: #0d0d0d;
+    --border: #1f1f1f; --border-strong: #2e2e2e;
+    --fg: #ededed; --fg-muted: #8a8a8a; --fg-dim: #4f4f4f;
+    --accent: #d6ff3a; --accent-ink: #0a0a0a; --accent-dim: #b8e020;
+    --accent-soft: rgba(214, 255, 58, 0.09); --accent-text: #d6ff3a;
+    --warn: #ffb20c; --danger: #ff5f47; --good: #88e85a; --violet: #a78bfa; --info: #4ec9ff;
+    --f-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --f-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --radius: 4px; --radius-lg: 6px; --radius-pill: 100px;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f4f3; --bg-elev: #ffffff; --bg-elev-2: #eeeeec; --bg-row: #ffffff;
+    --border: #dcdcd9; --border-strong: #aeaeab;
+    --fg: #0c0c0c; --fg-muted: #5a5a58; --fg-dim: #8f8f8c;
+    --accent: #d6ff3a; --accent-ink: #0a0a0a; --accent-dim: #b8e020;
+    --accent-soft: rgba(166, 204, 0, 0.20); --accent-text: #5a7500;
+    --warn: #a66800; --danger: #c43520; --good: #2d8f1a; --info: #1a7bb0;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 13px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 50; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+  /* ========== Top nav ========== */
+  .nav-top { display: flex; align-items: center; gap: 20px; padding: 10px 24px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; }
+  .brand { font-family: var(--f-mono); font-weight: 700; font-size: 13px; letter-spacing: 0.04em; display: flex; align-items: center; gap: 8px; color: var(--fg); cursor: pointer; }
+  .brand::before { content: ""; width: 8px; height: 8px; background: var(--accent); display: inline-block; }
+  .nav-links { display: flex; gap: 2px; flex: 1; overflow-x: auto; }
+  .nav-links a { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted); padding: 6px 10px; cursor: pointer; border-radius: var(--radius); white-space: nowrap; }
+  .nav-links a:hover { color: var(--fg); background: var(--bg-elev); }
+  .nav-links a[aria-current="page"] { color: var(--accent-text); background: var(--accent-soft); }
+
+  .kbd-trigger { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px 6px 12px; font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted); background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius); cursor: pointer; min-width: 220px; }
+  .kbd-trigger:hover { color: var(--fg); }
+  .kbd-trigger .k { margin-left: auto; display: inline-flex; gap: 2px; }
+  .kbd { display: inline-block; font-family: var(--f-mono); font-size: 10px; padding: 1px 5px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 3px; color: var(--fg-muted); line-height: 1.4; }
+
+  .nav-right { display: flex; gap: 4px; align-items: center; }
+  .icon-btn { all: unset; cursor: pointer; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius); color: var(--fg-muted); position: relative; }
+  .icon-btn:hover { background: var(--bg-elev); color: var(--fg); }
+  .icon-btn .badge-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+  .currency-sel { font-family: var(--f-mono); font-size: 11px; background: var(--bg-elev); border: 1px solid var(--border-strong); color: var(--fg); padding: 5px 8px; border-radius: var(--radius); cursor: pointer; }
+
+  /* ========== Shell ========== */
+  .shell { display: grid; grid-template-columns: 200px 1fr; min-height: calc(100% - 50px); }
+  @media (max-width: 860px) { .shell { grid-template-columns: 1fr; } }
+
+  .sidebar { background: var(--bg); border-right: 1px solid var(--border); padding: 16px 10px; padding-left: max(14px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .nav-group-label { font-family: var(--f-mono); font-size: 9px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-dim); padding: 12px 10px 4px; }
+  .nav-btn { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 6px 10px; font-size: 12px; color: var(--fg-muted); transition: background 100ms, color 100ms; border-radius: var(--radius); }
+  .nav-btn:hover { background: var(--bg-elev); color: var(--fg); }
+  .nav-btn[aria-current="page"] { color: var(--accent-text); background: var(--accent-soft); border-left: 2px solid var(--accent); padding-left: 8px; border-radius: 0; }
+  .nav-icon { width: 14px; height: 14px; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); background: var(--bg-elev); padding: 1px 6px; border-radius: var(--radius-pill); }
+  .nav-badge.hot { color: var(--accent-ink); background: var(--accent); }
+
+  /* ========== Main ========== */
+  main { padding-block: 20px; padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); min-width: 0; }
+
+  .view { display: none; }
+  .view[data-active="true"] { display: block; animation: fadeIn 160ms ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+
+  /* ========== Buttons ========== */
+  .btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: var(--radius); font-size: 12px; font-weight: 600; border: 1px solid var(--border-strong); color: var(--fg); background: var(--bg-elev); white-space: nowrap; transition: background 120ms, border-color 120ms; }
+  .btn:hover { background: var(--bg-elev-2); }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-dim); border-color: var(--accent-dim); }
+  .btn-subtle { background: transparent; border-color: transparent; color: var(--fg-muted); }
+  .btn-subtle:hover { background: var(--bg-elev); color: var(--fg); }
+  .btn-danger { background: transparent; border-color: color-mix(in srgb, var(--danger) 40%, transparent); color: var(--danger); }
+  .btn-danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+  .btn-xs { height: 22px; padding: 0 7px; font-size: 10px; font-family: var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+
+  /* ========== Pills ========== */
+  .pill { font-family: var(--f-mono); font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 7px; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 4px; border: 1px solid transparent; white-space: nowrap; }
+  .pill-good { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, transparent); }
+  .pill-warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+  .pill-accent { background: var(--accent-soft); color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  .pill-dim { color: var(--fg-dim); border-color: var(--border-strong); }
+  .pill-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+  .pill-info { color: var(--info); border-color: color-mix(in srgb, var(--info) 40%, transparent); }
+
+  /* ========== Hero ========== */
+  .hero { padding: 56px 0 40px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+  .hero-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-text); margin-bottom: 20px; }
+  .hero-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .hero h2 { font-family: var(--f-display); font-weight: 600; font-size: 48px; line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 16px; max-width: 820px; text-wrap: balance; }
+  .hero h2 em { font-style: normal; color: var(--accent-text); }
+  .hero p { color: var(--fg-muted); font-size: 14px; max-width: 560px; margin: 0 0 28px; }
+  .ticker { font-family: var(--f-mono); font-size: 13px; color: var(--fg); background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: inline-flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+  .ticker-n { color: var(--accent-text); font-weight: 600; font-size: 15px; }
+  .ticker-l { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-dim); }
+  .ticker-sep { color: var(--fg-dim); }
+
+  /* ========== Filter bar ========== */
+  .filter-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; padding: 10px 12px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+  .plat-group { display: flex; gap: 4px; flex-wrap: wrap; }
+  .plat { all: unset; cursor: pointer; font-family: var(--f-mono); font-size: 11px; padding: 4px 10px; border-radius: var(--radius); color: var(--fg-muted); display: inline-flex; align-items: center; gap: 6px; }
+  .plat:hover { color: var(--fg); background: var(--bg); }
+  .plat[data-sel="true"] { color: var(--accent-ink); background: var(--accent); font-weight: 600; }
+  .filter-sep { height: 18px; width: 1px; background: var(--border-strong); margin: 0 4px; }
+  .filter-search { background: var(--bg); border: 1px solid var(--border-strong); color: var(--fg); padding: 6px 10px; border-radius: var(--radius); font-family: var(--f-mono); font-size: 11px; flex: 1; min-width: 160px; }
+  .toggle { cursor: pointer; font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; padding: 5px 10px; border-radius: var(--radius); color: var(--fg-muted); border: 1px solid var(--border-strong); background: var(--bg); user-select: none; }
+  .toggle[data-on="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+
+  /* ========== Breadcrumb categories ========== */
+  .cat { margin-bottom: 14px; }
+  .cat-head { display: flex; align-items: center; gap: 12px; padding: 6px 2px 10px; cursor: pointer; user-select: none; }
+  .cat-path { font-family: var(--f-mono); font-size: 12px; color: var(--fg-muted); }
+  .cat-path .p { color: var(--fg-dim); }
+  .cat-path .s { color: var(--fg); }
+  .cat-path .own { color: var(--accent-text); }
+  .cat-path .pin { color: var(--warn); }
+  .cat-meta { margin-left: auto; display: flex; gap: 10px; align-items: center; font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+  .cat-chev { color: var(--fg-dim); font-family: var(--f-mono); font-size: 12px; transition: transform 160ms; }
+  .cat[data-open="false"] .cat-body { display: none; }
+  .cat[data-open="false"] .cat-chev { transform: rotate(-90deg); }
+  .cat-body { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-row); }
+
+  /* ========== Service row ========== */
+  .svc { border-bottom: 1px solid var(--border); transition: background 100ms; }
+  .svc:last-child { border-bottom: none; }
+  .svc-row { display: grid; grid-template-columns: 24px 56px 1fr 80px 110px 80px 80px; gap: 12px; padding: 12px 16px; align-items: center; cursor: pointer; }
+  .svc:hover > .svc-row { background: var(--bg-elev); }
+  .svc[data-open="true"] > .svc-row { background: var(--bg-elev); border-bottom: 1px dashed var(--border); }
+  .svc-star { all: unset; cursor: pointer; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; color: var(--fg-dim); font-size: 14px; }
+  .svc-star:hover { color: var(--warn); }
+  .svc-star[data-on="true"] { color: var(--warn); }
+  .svc-cmp { all: unset; cursor: pointer; width: 16px; height: 16px; border: 1.5px solid var(--border-strong); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; }
+  .svc-cmp[data-on="true"] { background: var(--accent); border-color: var(--accent); }
+  .svc-cmp[data-on="true"]::after { content: "✓"; color: var(--accent-ink); font-size: 11px; font-weight: 700; }
+  .svc-id { font-family: var(--f-mono); font-size: 11px; color: var(--fg-dim); }
+  .svc-name { font-size: 12px; color: var(--fg); min-width: 0; line-height: 1.5; }
+  .svc-name .own-tag { display: inline-block; font-family: var(--f-mono); font-size: 9px; font-weight: 700; background: var(--accent); color: var(--accent-ink); padding: 1px 5px; margin-right: 6px; letter-spacing: 0.08em; vertical-align: middle; }
+  .svc-tags { display: inline-flex; gap: 4px; margin-left: 6px; }
+  .svc-tag { font-family: var(--f-mono); font-size: 9px; color: var(--fg-dim); border: 1px solid var(--border-strong); padding: 0 5px; border-radius: 2px; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: middle; }
+  .svc-tag.r { color: var(--good); border-color: color-mix(in srgb, var(--good) 35%, transparent); }
+  .svc-quality { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 4px; justify-content: center; cursor: help; }
+  .svc-quality .q-stars { color: var(--warn); letter-spacing: -1px; }
+  .svc-quality .q-stars .dim { color: var(--fg-dim); }
+  .svc-quality .q-n { color: var(--fg-muted); font-size: 10px; }
+  .svc-price { font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; font-size: 12px; color: var(--fg); }
+  .svc-price .u1 { color: var(--fg-dim); font-size: 10px; display: block; }
+  .svc-min, .svc-max { font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .svc-time { font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted); text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* expanded order form */
+  .svc-exp { display: none; padding: 20px; background: var(--bg-row); border-top: 1px solid var(--border); animation: expandDown 240ms ease-out; }
+  .svc[data-open="true"] > .svc-exp { display: block; }
+  @keyframes expandDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .svc-exp-grid { display: grid; grid-template-columns: 1fr 280px; gap: 20px; }
+  .exp-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .exp-field label { font-family: var(--f-mono); font-size: 10px; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.06em; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .exp-field input, .exp-field select, .exp-field textarea { background: var(--bg); border: 1px solid var(--border-strong); color: var(--fg); padding: 8px 10px; border-radius: var(--radius); font-family: var(--f-mono); font-size: 12px; width: 100%; }
+  .exp-field input:focus, .exp-field select:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+  .exp-field textarea { resize: vertical; min-height: 60px; }
+
+  /* advanced option toggles */
+  .adv-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .adv-toggle { all: unset; cursor: pointer; font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; padding: 5px 10px; border-radius: var(--radius); color: var(--fg-muted); border: 1px solid var(--border-strong); background: var(--bg); display: inline-flex; align-items: center; gap: 6px; }
+  .adv-toggle:hover { color: var(--fg); }
+  .adv-toggle[data-on="true"] { color: var(--accent-text); border-color: var(--accent); background: var(--accent-soft); }
+
+  .adv-panel { display: none; border: 1px dashed var(--border-strong); padding: 12px; margin-bottom: 12px; border-radius: var(--radius); background: var(--bg); }
+  .adv-panel[data-open="true"] { display: block; animation: expandDown 180ms ease-out; }
+  .adv-head { font-family: var(--f-mono); font-size: 10px; color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+
+  .mini-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-top: 8px; }
+  .mini-cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-family: var(--f-mono); font-size: 9px; color: var(--fg-dim); border: 1px solid var(--border); border-radius: 2px; }
+  .mini-cal-day.active { background: var(--accent-soft); color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  .mini-cal-day.full { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+
+  .schedule-presets { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  .preset { all: unset; cursor: pointer; font-family: var(--f-mono); font-size: 10px; padding: 3px 8px; border-radius: var(--radius); background: var(--bg-elev-2); color: var(--fg-muted); border: 1px solid var(--border); }
+  .preset:hover { color: var(--fg); background: var(--bg); border-color: var(--border-strong); }
+
+  .exp-summary { border: 1px dashed var(--border-strong); padding: 16px; background: var(--bg); border-radius: var(--radius); font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted); position: sticky; top: 72px; align-self: start; }
+  .exp-summary .r { display: flex; justify-content: space-between; padding: 4px 0; gap: 10px; }
+  .exp-summary .r .v { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .exp-summary .total { border-top: 1px solid var(--border-strong); margin-top: 10px; padding-top: 10px; font-size: 14px; }
+  .exp-summary .total .v { color: var(--accent-text); font-weight: 600; font-size: 20px; letter-spacing: -0.02em; }
+
+  /* ========== Receipt ========== */
+  .receipt { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 10px; font-family: var(--f-mono); font-size: 12px; color: var(--fg); position: relative; overflow: hidden; transition: border-color 120ms; }
+  .receipt:hover { border-color: var(--border-strong); }
+  .receipt[data-running="true"] { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+  .receipt::before, .receipt::after { content: ""; position: absolute; left: 0; right: 0; height: 10px; background-image: radial-gradient(circle at 5px 5px, var(--bg) 3px, transparent 3.5px); background-size: 10px 10px; background-repeat: repeat-x; }
+  .receipt::before { top: -5px; } .receipt::after { bottom: -5px; }
+  .r-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px dashed var(--border-strong); }
+  .r-id { font-size: 13px; font-weight: 700; color: var(--fg); letter-spacing: 0.04em; }
+  .r-id .hash { color: var(--fg-dim); margin-right: 4px; }
+  .r-ts { font-size: 10px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .r-body { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: start; }
+  .r-svc { font-size: 12px; color: var(--fg); line-height: 1.6; }
+  .r-svc .svc-id-inline { color: var(--accent-text); margin-right: 6px; }
+  .r-link { display: block; margin-top: 4px; color: var(--fg-dim); font-size: 10px; text-decoration: none; word-break: break-all; }
+  .r-link:hover { color: var(--accent-text); }
+  .r-cost { text-align: right; font-size: 16px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .r-cost .u { font-size: 10px; color: var(--fg-dim); display: block; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
+  .r-sep { margin: 12px 0; border-top: 1px dashed var(--border-strong); }
+
+  .glyph-bar { font-family: var(--f-mono); font-size: 11px; color: var(--fg-dim); letter-spacing: -0.5px; white-space: pre; }
+  .glyph-bar .fill { color: var(--accent-text); }
+  .glyph-bar[data-running="true"] .fill { animation: pulseFill 1.8s ease-in-out infinite; }
+  @keyframes pulseFill { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+  .glyph-bar .p { color: var(--fg); margin-left: 8px; font-size: 11px; }
+
+  .timeline { display: flex; gap: 2px; align-items: center; font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 10px; flex-wrap: wrap; }
+  .tl-step { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-pill); color: var(--fg-dim); border: 1px solid var(--border); }
+  .tl-step[data-s="done"] { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, transparent); }
+  .tl-step[data-s="current"] { color: var(--accent-text); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 50%, transparent); font-weight: 600; }
+  .tl-step[data-s="failed"] { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+  .tl-arrow { color: var(--fg-dim); font-family: var(--f-mono); }
+
+  .r-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; flex-wrap: wrap; }
+  .r-meta { display: flex; gap: 14px; font-size: 10px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.08em; flex-wrap: wrap; }
+  .r-meta span { display: inline-flex; gap: 4px; }
+  .r-meta .v { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .r-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* ========== Sections ========== */
+  .section { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 28px 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .section h2 { font-family: var(--f-display); font-weight: 600; font-size: 20px; letter-spacing: -0.02em; margin: 0; }
+  .section .sub { color: var(--fg-muted); font-size: 12px; font-family: var(--f-mono); margin-top: 2px; }
+
+  /* ========== Stats ========== */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0; margin-bottom: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .stat { background: var(--bg); border-right: 1px solid var(--border); padding: 14px 16px; min-width: 0; }
+  .stat:last-child { border-right: none; }
+  .stat-l { font-family: var(--f-mono); font-size: 9px; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; font-weight: 500; }
+  .stat-v { font-family: var(--f-mono); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: var(--fg); }
+  .stat-d { font-family: var(--f-mono); font-size: 10px; margin-top: 4px; }
+  .stat-d.up { color: var(--good); } .stat-d.flat { color: var(--fg-dim); }
+
+  /* ========== Cards ========== */
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; min-width: 0; }
+  .card h4 { font-family: var(--f-mono); font-size: 10px; font-weight: 600; margin: 0 0 14px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-muted); }
+
+  /* ========== Tabs ========== */
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 16px; overflow-x: auto; }
+  .tab { all: unset; cursor: pointer; font-family: var(--f-mono); font-size: 11px; font-weight: 500; padding: 9px 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tab:hover { color: var(--fg); }
+  .tab[data-sel="true"] { color: var(--accent-text); border-bottom-color: var(--accent); }
+  .tab .c { color: var(--fg-dim); margin-left: 4px; }
+
+  /* ========== Dual wallet ========== */
+  .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 640px) { .wallet-grid { grid-template-columns: 1fr; } }
+  .wallet { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; background: var(--bg); }
+  .wallet.primary { border-top: 2px solid var(--accent); }
+  .wallet.credits { border-top: 2px solid var(--info); }
+  .wallet-l { font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .wallet-v { font-family: var(--f-mono); font-size: 32px; font-weight: 600; color: var(--fg); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .wallet-d { font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); margin-top: 6px; }
+
+  .dep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 820px) { .dep-grid { grid-template-columns: 1fr; } }
+  .pay-method { border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 6px; overflow: hidden; background: var(--bg); transition: border-color 100ms; }
+  .pay-method:hover { border-color: var(--border-strong); }
+  .pay-head { padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .pay-method[data-open="true"] .pay-head { border-bottom: 1px solid var(--border); }
+  .pay-method[data-open="false"] .pay-body { display: none; }
+  .pay-sym { width: 30px; height: 30px; background: var(--bg-elev); display: inline-flex; align-items: center; justify-content: center; font-family: var(--f-mono); font-weight: 700; font-size: 13px; border-radius: var(--radius); flex-shrink: 0; }
+  .pay-name { font-weight: 600; font-size: 13px; }
+  .pay-desc { font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); }
+  .pay-body { padding: 14px; }
+  .bonus-tbl { width: 100%; border-collapse: collapse; }
+  .bonus-tbl td { padding: 8px 10px; font-size: 12px; border-bottom: 1px solid var(--border); font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+  .bonus-tbl tr:last-child td { border-bottom: none; }
+  .bonus-tbl td.bonus { color: var(--accent-text); font-weight: 600; text-align: right; }
+
+  /* ========== Feed ========== */
+  .feed { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .feed-row { display: grid; grid-template-columns: 28px 1fr 160px 160px; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--border); align-items: center; font-size: 12px; }
+  .feed-row:last-child { border-bottom: none; }
+  .feed-plat { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; background: var(--bg-elev); border-radius: var(--radius); font-size: 12px; }
+  .feed-svc { font-size: 12px; }
+  .feed-svc .svc-id-f { font-family: var(--f-mono); color: var(--accent-text); font-size: 10px; margin-right: 6px; }
+  .feed-date { font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); font-variant-numeric: tabular-nums; text-align: right; }
+
+  /* ========== API ========== */
+  .ep { border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 8px; background: var(--bg); overflow: hidden; }
+  .ep-head { padding: 12px 14px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .ep-method { font-family: var(--f-mono); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: var(--radius); letter-spacing: 0.08em; background: var(--info); color: var(--accent-ink); }
+  .ep-method.post { background: var(--accent); }
+  .ep-path { font-family: var(--f-mono); font-size: 12px; color: var(--fg); }
+  .ep-desc { color: var(--fg-muted); font-size: 12px; margin-left: auto; }
+  pre.code { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; overflow-x: auto; font-family: var(--f-mono); font-size: 11px; color: var(--fg); margin: 14px; line-height: 1.6; }
+  pre.code .k { color: var(--accent-text); } pre.code .s { color: var(--info); } pre.code .c { color: var(--fg-dim); }
+
+  /* ========== Cmd+K palette ========== */
+  .palette-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; display: none; align-items: flex-start; justify-content: center; padding-top: 12vh; backdrop-filter: blur(4px); }
+  .palette-overlay[data-open="true"] { display: flex; animation: fadeIn 140ms ease-out; }
+  .palette { width: 640px; max-width: calc(100% - 32px); background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: 0 20px 60px rgba(0,0,0,0.5); overflow: hidden; }
+  .palette-input-wrap { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .palette-input { all: unset; flex: 1; font-family: var(--f-mono); font-size: 14px; color: var(--fg); }
+  .palette-input::placeholder { color: var(--fg-dim); }
+  .palette-hint { font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); letter-spacing: 0.06em; }
+  .palette-group { padding: 8px 0; }
+  .palette-group-l { font-family: var(--f-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-dim); padding: 6px 16px; }
+  .palette-item { display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; padding: 10px 16px; cursor: pointer; font-size: 12px; align-items: center; }
+  .palette-item:hover, .palette-item[data-focus="true"] { background: var(--accent-soft); }
+  .palette-item .p-id { font-family: var(--f-mono); font-size: 11px; color: var(--fg-dim); }
+  .palette-item .p-name { color: var(--fg); }
+  .palette-item .p-price { font-family: var(--f-mono); font-size: 11px; color: var(--accent-text); font-weight: 600; text-align: right; }
+
+  /* ========== Shortcut overlay ========== */
+  .sc-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100; display: none; align-items: center; justify-content: center; backdrop-filter: blur(4px); padding: 20px; }
+  .sc-overlay[data-open="true"] { display: flex; animation: fadeIn 140ms ease-out; }
+  .sc-panel { background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); max-width: 520px; width: 100%; max-height: 80vh; overflow-y: auto; }
+  .sc-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .sc-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+  .sc-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .sc-group-l { font-family: var(--f-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-dim); margin-top: 8px; margin-bottom: 2px; }
+  .sc-group-l:first-child { margin-top: 0; }
+  .sc-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; gap: 10px; font-size: 12px; }
+  .sc-keys { display: inline-flex; gap: 4px; }
+
+  /* ========== Notification bell + dropdown ========== */
+  .notif-dd { position: fixed; top: 54px; right: 20px; width: 340px; max-width: calc(100vw - 32px); background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: 0 16px 40px rgba(0,0,0,0.5); z-index: 90; display: none; }
+  .notif-dd[data-open="true"] { display: block; animation: fadeIn 140ms ease-out; }
+  .notif-head { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .notif-title { font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-muted); }
+  .notif-mark { font-family: var(--f-mono); font-size: 10px; color: var(--accent-text); cursor: pointer; text-transform: uppercase; letter-spacing: 0.06em; }
+  .notif-list { max-height: 400px; overflow-y: auto; }
+  .notif-item { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 12px; display: grid; grid-template-columns: 6px 1fr; gap: 10px; align-items: start; }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-item .dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 6px; }
+  .notif-item[data-unread="true"] .dot { background: var(--accent); }
+  .notif-item[data-unread="false"] .dot { background: var(--fg-dim); }
+  .notif-body { color: var(--fg); line-height: 1.4; }
+  .notif-time { font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); margin-top: 2px; }
+
+  /* ========== Toast ========== */
+  #toast-wrap { position: fixed; top: 60px; right: 16px; z-index: 110; display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 32px); }
+  .toast { background: var(--bg-elev); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 12px 14px; min-width: 240px; font-size: 12px; color: var(--fg); animation: slideInRight 220ms ease-out; display: flex; gap: 10px; align-items: flex-start; }
+  .toast.err { border-left-color: var(--danger); }
+  .toast .ic { font-family: var(--f-mono); color: var(--accent-text); font-weight: 700; }
+  .toast.err .ic { color: var(--danger); }
+  .toast .body { flex: 1; }
+  .toast .title { font-weight: 600; margin-bottom: 2px; }
+  .toast .desc { color: var(--fg-muted); font-size: 11px; font-family: var(--f-mono); }
+  @keyframes slideInRight { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+
+  /* ========== Compare tray ========== */
+  .cmp-tray { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--bg-elev); border: 1px solid var(--accent); border-radius: var(--radius-lg); padding: 10px 14px; display: none; align-items: center; gap: 14px; box-shadow: 0 16px 40px rgba(0,0,0,0.5); z-index: 60; max-width: calc(100vw - 32px); }
+  .cmp-tray[data-open="true"] { display: inline-flex; animation: slideUp 220ms ease-out; }
+  @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translateX(-50%); } }
+  .cmp-tray .n { font-family: var(--f-mono); color: var(--accent-text); font-weight: 600; }
+  .cmp-tray .ids { font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted); }
+
+  /* ========== Status page ========== */
+  .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .status-card { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; background: var(--bg); }
+  .status-card .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .status-card .name { font-family: var(--f-mono); font-weight: 600; font-size: 13px; }
+  .uptime-bars { display: flex; gap: 2px; margin: 10px 0; }
+  .uptime-bar { flex: 1; height: 24px; border-radius: 1px; background: var(--good); }
+  .uptime-bar.warn { background: var(--warn); }
+  .uptime-bar.bad { background: var(--danger); }
+  .uptime-bar.flat { background: var(--border-strong); }
+  .status-sub { font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); display: flex; justify-content: space-between; }
+
+  /* ========== Comparison table ========== */
+  .cmp-table { width: 100%; border-collapse: collapse; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .cmp-table th { font-family: var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; color: var(--fg-muted); padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); background: var(--bg-elev); }
+  .cmp-table td { padding: 12px 16px; font-size: 12px; border-bottom: 1px solid var(--border); font-family: var(--f-mono); font-variant-numeric: tabular-nums; vertical-align: top; }
+  .cmp-table td.label { color: var(--fg-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .cmp-table .win { color: var(--good); font-weight: 600; }
+
+  /* ========== Mass order ========== */
+  .mass-textarea { background: var(--bg); border: 1px solid var(--border-strong); color: var(--fg); padding: 12px; border-radius: var(--radius); font-family: var(--f-mono); font-size: 12px; width: 100%; min-height: 180px; resize: vertical; }
+
+  /* ========== Spending chart (donut) ========== */
+  .spend-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 20px; display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: center; }
+  @media (max-width: 640px) { .spend-card { grid-template-columns: 1fr; } }
+  .spend-donut { width: 160px; height: 160px; }
+  .spend-legend { display: flex; flex-direction: column; gap: 8px; }
+  .spend-row { display: grid; grid-template-columns: 10px 1fr auto auto; gap: 10px; align-items: center; font-family: var(--f-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .spend-dot { width: 10px; height: 10px; border-radius: 2px; }
+  .spend-row .label { color: var(--fg-muted); font-size: 11px; }
+  .spend-row .v { color: var(--fg); font-weight: 600; }
+  .spend-row .pct { color: var(--fg-dim); font-size: 10px; }
+
+  /* ========== Child tiles ========== */
+  .panel-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .panel-tile { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; background: var(--bg); }
+  .panel-domain { font-family: var(--f-mono); font-weight: 600; font-size: 14px; color: var(--fg); margin-bottom: 4px; }
+  .panel-sub { font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .panel-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 12px; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+  .panel-row .l { color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.06em; font-size: 10px; }
+
+  /* ========== Theme / TG ========== */
+  .theme-toggle { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); right: calc(14px + env(safe-area-inset-right, 0px)); z-index: 30; background: var(--bg-elev); border: 1px solid var(--border-strong); color: var(--fg); padding: 6px 10px; border-radius: var(--radius); font-family: var(--f-mono); font-size: 11px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.06em; }
+  .tg-float { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); right: calc(100px + env(safe-area-inset-right, 0px)); z-index: 30; background: var(--info); color: var(--accent-ink); padding: 7px 12px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border: none; }
+
+  /* ========== Landing (platform) ========== */
+  .lp-hero {
+    padding: 72px 0 56px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 48px;
+    align-items: center;
+  }
+  @media (max-width: 920px) { .lp-hero { grid-template-columns: 1fr; gap: 32px; padding: 48px 0 32px; } }
+  .lp-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--f-mono);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--accent-text);
+    margin-bottom: 20px;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+  }
+  .lp-h1 {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 56px;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    margin: 0 0 18px;
+    text-wrap: balance;
+  }
+  .lp-h1 em { font-style: normal; color: var(--accent-text); }
+  .lp-sub {
+    color: var(--fg-muted);
+    font-size: 16px;
+    line-height: 1.55;
+    max-width: 540px;
+    margin: 0 0 28px;
+  }
+  .lp-cta-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .lp-cta-row .btn { height: 38px; padding: 0 18px; font-size: 13px; }
+  .lp-badge-row { display: flex; gap: 20px; flex-wrap: wrap; font-family: var(--f-mono); font-size: 11px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+  .lp-badge-row span strong { color: var(--fg); font-variant-numeric: tabular-nums; margin-right: 4px; font-weight: 600; }
+
+  .lp-hero-art {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elev);
+    padding: 16px;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    min-width: 0;
+    position: relative;
+  }
+  .lp-hero-art::before {
+    content: "● ● ●";
+    display: block;
+    color: var(--fg-dim);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+  .lp-hero-art pre { margin: 0; color: var(--fg-muted); line-height: 1.7; white-space: pre-wrap; }
+  .lp-hero-art pre .k { color: var(--accent-text); font-weight: 600; }
+  .lp-hero-art pre .s { color: var(--info); }
+  .lp-hero-art pre .c { color: var(--fg-dim); }
+  .lp-hero-art pre .ok { color: var(--good); }
+
+  /* Section header for landing */
+  .lp-sec { padding: 56px 0; border-bottom: 1px solid var(--border); }
+  .lp-sec-eye {
+    font-family: var(--f-mono);
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--fg-dim);
+    margin-bottom: 14px;
+  }
+  .lp-sec-h {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 32px;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    margin: 0 0 14px;
+    max-width: 680px;
+    text-wrap: balance;
+  }
+  .lp-sec-sub { color: var(--fg-muted); font-size: 14px; max-width: 620px; margin: 0 0 28px; line-height: 1.55; }
+
+  /* Feature tile grid */
+  .lp-feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  @media (max-width: 820px) { .lp-feat-grid { grid-template-columns: 1fr; } }
+  .lp-feat { background: var(--bg); padding: 28px 24px; display: flex; flex-direction: column; gap: 10px; min-height: 180px; }
+  .lp-feat-ic { font-family: var(--f-mono); font-size: 11px; color: var(--accent-text); letter-spacing: 0.1em; text-transform: uppercase; }
+  .lp-feat-t { font-family: var(--f-display); font-weight: 600; font-size: 18px; letter-spacing: -0.015em; margin: 0; }
+  .lp-feat-b { color: var(--fg-muted); font-size: 13px; line-height: 1.55; margin: 0; }
+
+  /* Comparison table — PerfectPanel vs us */
+  .lp-cmp-wrap { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow-x: auto; background: var(--bg); }
+  .lp-cmp { width: 100%; border-collapse: collapse; min-width: 640px; }
+  .lp-cmp th { font-family: var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; color: var(--fg-muted); padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--border); background: var(--bg-elev); }
+  .lp-cmp th.us { color: var(--accent-text); border-bottom: 2px solid var(--accent); }
+  .lp-cmp td { padding: 12px 18px; font-size: 12px; border-bottom: 1px solid var(--border); font-family: var(--f-mono); vertical-align: top; }
+  .lp-cmp td.label { color: var(--fg-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; width: 200px; }
+  .lp-cmp td.them { color: var(--fg-muted); }
+  .lp-cmp td.us { color: var(--accent-text); font-weight: 600; }
+  .lp-cmp tr:last-child td { border-bottom: none; }
+
+  /* Feature capability grid (dense) */
+  .lp-cap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .lp-cap { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; background: var(--bg); display: flex; gap: 10px; align-items: flex-start; }
+  .lp-cap-ic { color: var(--accent-text); font-family: var(--f-mono); font-size: 14px; font-weight: 700; flex-shrink: 0; width: 20px; text-align: center; }
+  .lp-cap-t { font-weight: 600; font-size: 12px; margin-bottom: 2px; }
+  .lp-cap-b { color: var(--fg-muted); font-size: 11px; line-height: 1.5; font-family: var(--f-mono); }
+
+  /* FAQ */
+  .lp-faq-item { border-bottom: 1px solid var(--border); padding: 18px 0; cursor: pointer; }
+  .lp-faq-item:last-child { border-bottom: none; }
+  .lp-faq-q { display: flex; justify-content: space-between; align-items: center; font-family: var(--f-display); font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+  .lp-faq-q .chv { color: var(--fg-dim); font-family: var(--f-mono); font-size: 14px; transition: transform 160ms; }
+  .lp-faq-a { display: none; color: var(--fg-muted); font-size: 13px; line-height: 1.6; margin-top: 10px; max-width: 640px; }
+  .lp-faq-item[data-open="true"] .lp-faq-a { display: block; }
+  .lp-faq-item[data-open="true"] .chv { transform: rotate(45deg); }
+
+  /* Final CTA band */
+  .lp-cta-band {
+    border: 1px solid var(--border); border-left: 2px solid var(--accent);
+    border-radius: var(--radius-lg); padding: 32px;
+    background: var(--bg-elev);
+    display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    margin: 32px 0;
+  }
+  .lp-cta-band h3 { font-family: var(--f-display); font-weight: 600; font-size: 22px; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .lp-cta-band p { color: var(--fg-muted); font-size: 13px; margin: 0; }
+
+  /* Footer */
+  .lp-foot { padding: 40px 0 24px; border-top: 1px solid var(--border); margin-top: 32px; }
+  .lp-foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; margin-bottom: 24px; }
+  @media (max-width: 720px) { .lp-foot-grid { grid-template-columns: 1fr 1fr; gap: 20px; } }
+  .lp-foot-col h5 { font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-dim); margin: 0 0 12px; font-weight: 500; }
+  .lp-foot-col ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .lp-foot-col a { color: var(--fg-muted); font-size: 12px; text-decoration: none; }
+  .lp-foot-col a:hover { color: var(--fg); }
+  .lp-foot-brand { font-family: var(--f-mono); font-weight: 700; font-size: 13px; letter-spacing: 0.04em; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .lp-foot-brand::before { content: ""; width: 7px; height: 7px; background: var(--accent); display: inline-block; }
+  .lp-foot-tag { color: var(--fg-muted); font-size: 12px; max-width: 260px; }
+  .lp-foot-bot { display: flex; justify-content: space-between; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.08em; flex-wrap: wrap; gap: 10px; }
+
+  /* ========== Pricing page ========== */
+  .pr-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  @media (max-width: 1040px) { .pr-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 620px) { .pr-grid { grid-template-columns: 1fr; } }
+  .pr-card { background: var(--bg); padding: 28px 22px; display: flex; flex-direction: column; gap: 12px; position: relative; }
+  .pr-card.hero { background: var(--bg-elev-2); }
+  .pr-card.hero::before { content: "RECOMMENDED"; position: absolute; top: 10px; right: 12px; font-family: var(--f-mono); font-size: 9px; letter-spacing: 0.1em; color: var(--accent-ink); background: var(--accent); padding: 2px 7px; border-radius: 2px; font-weight: 700; }
+  .pr-tier { font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--fg-muted); }
+  .pr-name { font-family: var(--f-display); font-weight: 600; font-size: 22px; letter-spacing: -0.02em; margin: 0; }
+  .pr-price { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 8px; }
+  .pr-price .v { font-family: var(--f-mono); font-size: 32px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .pr-price .u { color: var(--fg-muted); font-size: 11px; font-family: var(--f-mono); }
+  .pr-sub { color: var(--fg-muted); font-size: 12px; min-height: 36px; }
+  .pr-feat { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-direction: column; gap: 8px; }
+  .pr-feat li { font-size: 12px; display: flex; gap: 8px; align-items: flex-start; color: var(--fg); }
+  .pr-feat li::before { content: "✓"; color: var(--accent-text); font-weight: 700; flex-shrink: 0; }
+  .pr-feat li.no { color: var(--fg-dim); }
+  .pr-feat li.no::before { content: "—"; color: var(--fg-dim); }
+  .pr-cta { margin-top: auto; }
+
+  .pr-addons { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 20px; }
+  .pr-addon { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; background: var(--bg); }
+  .pr-addon-l { font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted); margin-bottom: 6px; }
+  .pr-addon-v { font-family: var(--f-mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pr-addon-b { color: var(--fg-dim); font-size: 11px; margin-top: 4px; font-family: var(--f-mono); }
+
+  /* ========== Mobile ≤ 640px ========== */
+  @media (max-width: 640px) {
+    body { font-size: 12px; }
+    .nav-top { padding: 8px 12px; gap: 8px; flex-wrap: wrap; }
+    .brand { font-size: 11px; letter-spacing: 0.06em; }
+    .kbd-trigger { display: none; }
+    .nav-links { order: 3; width: 100%; padding-top: 6px; border-top: 1px solid var(--border); margin-top: 4px; gap: 0; }
+    .nav-links a { padding: 5px 8px; font-size: 10px; }
+    .currency-sel { padding: 4px 6px; font-size: 10px; }
+    .nav-right .btn { height: 26px; padding: 0 8px; font-size: 10px; }
+    .icon-btn { width: 28px; height: 28px; }
+
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { flex-direction: row; overflow-x: auto; padding: 8px 12px; border-right: none; border-bottom: 1px solid var(--border); position: sticky; top: calc(76px + env(safe-area-inset-top, 0px)); z-index: 9; background: var(--bg); gap: 4px; }
+    .nav-group-label { display: none; }
+    .nav-btn { padding: 5px 8px; font-size: 10px; white-space: nowrap; flex-shrink: 0; border-radius: var(--radius); }
+    .nav-btn[aria-current="page"] { border-left: none; padding-left: 8px; border-radius: var(--radius); }
+    .nav-btn .nav-badge { display: none; }
+    .nav-icon { width: 12px; height: 12px; }
+    .sidebar > div:last-child { display: none; }
+
+    main { padding-block: 14px; padding-left: 14px; padding-right: 14px; }
+
+    .hero { padding: 24px 0 20px; }
+    .hero-eyebrow { font-size: 10px; margin-bottom: 14px; }
+    .hero h2 { font-size: 28px; margin-bottom: 12px; }
+    .hero p { font-size: 13px; margin-bottom: 18px; max-width: none; }
+    .ticker { font-size: 11px; padding: 8px 10px; gap: 6px; width: 100%; }
+    .ticker-n { font-size: 12px; } .ticker-l { font-size: 9px; }
+
+    .filter-bar { padding: 8px; gap: 6px; }
+    .plat { padding: 3px 8px; font-size: 10px; }
+    .toggle { padding: 4px 8px; font-size: 9px; }
+    .filter-search { font-size: 11px; padding: 5px 8px; min-width: 100%; order: 10; }
+    .filter-sep { display: none; }
+
+    .svc-row {
+      grid-template-columns: 22px 50px 1fr auto;
+      grid-template-rows: auto auto;
+      gap: 6px 10px; padding: 10px 12px;
+    }
+    .svc-star { grid-column: 1; grid-row: 1; }
+    .svc-cmp { grid-column: 1; grid-row: 1; display: none; } /* hide compare on mobile - too dense */
+    .svc-id { grid-column: 2; grid-row: 1; }
+    .svc-name { grid-column: 3 / span 2; grid-row: 1; font-size: 11.5px; line-height: 1.4; }
+    .svc-price { grid-column: 1 / -1; grid-row: 2; text-align: left; font-size: 13px; display: flex; align-items: baseline; gap: 10px; padding-left: 36px; }
+    .svc-price .u1 { display: inline; margin-left: 0; font-size: 10px; }
+    .svc-min, .svc-max, .svc-time, .svc-quality { display: none; }
+    .svc-name .own-tag { font-size: 8px; padding: 1px 4px; }
+
+    .svc-exp { padding: 14px; }
+    .svc-exp-grid { grid-template-columns: 1fr; gap: 14px; }
+    .exp-summary { font-size: 10px; padding: 12px; position: static; }
+    .exp-summary .total .v { font-size: 18px; }
+
+    .cat-head { padding: 4px 2px 8px; gap: 8px; }
+    .cat-path { font-size: 11px; }
+    .cat-meta { font-size: 9px; gap: 6px; margin-left: auto; }
+
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat { padding: 12px 14px; }
+    .stat-v { font-size: 18px; }
+
+    .section { margin: 20px 0 10px; padding-bottom: 8px; gap: 10px; }
+    .section h2 { font-size: 18px; }
+    .section .sub { font-size: 11px; }
+
+    .receipt { padding: 14px 16px; }
+    .r-head { margin-bottom: 10px; padding-bottom: 8px; flex-wrap: wrap; gap: 4px; }
+    .r-id { font-size: 12px; } .r-ts { font-size: 9px; }
+    .r-body { grid-template-columns: 1fr; gap: 10px; }
+    .r-cost { text-align: left; font-size: 15px; display: flex; align-items: baseline; gap: 8px; }
+    .r-cost .u { display: inline; margin-left: 0; font-size: 9px; }
+    .glyph-bar { font-size: 10px; } .glyph-bar .p { font-size: 10px; }
+    .timeline { flex-wrap: wrap; gap: 4px 6px; margin-top: 8px; }
+    .timeline .tl-arrow { display: none; }
+    .tl-step { padding: 2px 7px; font-size: 9px; }
+    .r-foot { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .r-meta { gap: 10px; font-size: 9px; flex-wrap: wrap; }
+
+    .tabs { margin-bottom: 12px; }
+    .tab { padding: 8px 10px; font-size: 10px; }
+    .tab .c { font-size: 9px; }
+
+    .card { padding: 14px; } .card h4 { font-size: 9px; margin-bottom: 10px; }
+
+    .wallet-v { font-size: 24px; }
+    .dep-grid { grid-template-columns: 1fr; gap: 10px; }
+    .pay-head { padding: 10px 12px; gap: 10px; }
+    .pay-sym { width: 26px; height: 26px; font-size: 12px; }
+    .pay-name { font-size: 12px; } .pay-desc { font-size: 9px; }
+
+    .feed-row { grid-template-columns: 24px 1fr; padding: 10px 12px; gap: 10px; }
+    .feed-row .feed-date { display: none; }
+    .feed-svc { font-size: 11px; }
+
+    .panel-tiles { grid-template-columns: 1fr; gap: 8px; }
+    .panel-tile { padding: 14px; } .panel-domain { font-size: 13px; }
+
+    .ep-head { padding: 10px 12px; gap: 8px; flex-wrap: wrap; }
+    .ep-path { font-size: 11px; }
+    .ep-desc { font-size: 10px; width: 100%; margin-left: 0; }
+    pre.code { font-size: 10px; margin: 10px; padding: 10px 12px; }
+
+    .palette-overlay { padding-top: 6vh; }
+    .palette-input { font-size: 13px; }
+    .palette-item { grid-template-columns: 44px 1fr auto; padding: 9px 12px; font-size: 11px; }
+    .palette-item .p-id { font-size: 10px; } .palette-item .p-price { font-size: 10px; }
+
+    .tg-float { padding: 6px 10px; font-size: 10px; right: calc(88px + env(safe-area-inset-right, 0px)); }
+    .theme-toggle { padding: 5px 8px; font-size: 10px; }
+
+    .notif-dd { right: 12px; top: 94px; }
+    .cmp-tray { padding: 8px 10px; gap: 8px; font-size: 11px; }
+  }
+  @media (max-width: 380px) {
+    .hero h2 { font-size: 24px; }
+    .stats { grid-template-columns: 1fr; }
+    .svc-row { padding: 10px; } .svc-price { padding-left: 32px; }
+  }
+</style>
+
+<!-- ========== Top nav ========== -->
+<div class="nav-top">
+  <div class="brand" onclick="go('services')">panelrunner</div>
+  <nav class="nav-links">
+    <a onclick="go('platform')" aria-current="page">Platform</a>
+    <a onclick="go('pricing')">Pricing</a>
+    <a onclick="go('services')">Panel demo</a>
+    <a onclick="go('status')">Status</a>
+    <a onclick="go('api-docs')">API</a>
+    <a onclick="go('blog')">Blog</a>
+  </nav>
+  <button class="kbd-trigger" onclick="openPalette()">
+    <span>Jump to service, order, page...</span>
+    <span class="k"><span class="kbd">⌘</span><span class="kbd">K</span></span>
+  </button>
+  <div class="nav-right">
+    <button class="icon-btn" onclick="toggleNotif(event)" title="Notifications" id="notif-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <span class="badge-dot"></span>
+    </button>
+    <button class="icon-btn" onclick="openShortcuts()" title="Keyboard shortcuts (?)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/></svg></button>
+    <select class="currency-sel"><option>USD $</option><option>EUR €</option><option>GBP £</option><option>INR ₹</option><option>BRL R$</option></select>
+    <button class="btn btn-xs">Sign in</button>
+    <button class="btn btn-primary btn-xs">Sign up</button>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="nav-group-label">Shop</div>
+    <button class="nav-btn" data-view="services"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 9l1-5h16l1 5M4 9h16v11H4z"/></svg>Catalog <span class="nav-badge">4,210</span></button>
+    <button class="nav-btn" data-view="mass"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Mass order</button>
+    <button class="nav-btn" data-view="compare"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M9 3H5a2 2 0 00-2 2v14a2 2 0 002 2h4m6-18h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M12 3v18"/></svg>Compare <span class="nav-badge" id="cmp-count">0</span></button>
+    <button class="nav-btn" data-view="free"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M20 12v10H4V12M22 7H2v5h20V7zM12 22V7M12 7H8a2.5 2.5 0 010-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 000-5c-3 0-4 5-4 5z"/></svg>Free tier</button>
+
+    <div class="nav-group-label">Account</div>
+    <button class="nav-btn" data-view="dash"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</button>
+    <button class="nav-btn" data-view="orders"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M9 11l3 3 7-7M4 12v5a2 2 0 002 2h12"/></svg>Orders <span class="nav-badge">38</span></button>
+    <button class="nav-btn" data-view="deposit"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="2" y="6" width="20" height="12" rx="1"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Deposit</button>
+    <button class="nav-btn" data-view="child-panels"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="18" height="8"/></svg>Child panels</button>
+    <button class="nav-btn" data-view="affiliates"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2M16 3.13a4 4 0 010 7.75M22 21v-2a4 4 0 00-3-3.87"/></svg>Affiliates</button>
+
+    <div class="nav-group-label">Admin</div>
+    <button class="nav-btn" data-view="admin-services"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M22 11.08V12a10 10 0 11-5.93-9.14M22 4L12 14.01l-3-3"/></svg>Catalog ops</button>
+    <button class="nav-btn" data-view="admin-providers"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/></svg>Providers</button>
+
+    <div style="margin-top: auto; padding: 12px 10px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; color: var(--fg-muted); font-size: 11px;">
+      <div style="width: 26px; height: 26px; background: var(--accent); flex-shrink: 0;"></div>
+      <div><div style="color: var(--fg); font-weight: 500; font-size: 12px;">krasko</div><div style="font-family: var(--f-mono); font-size: 10px;">$42.80</div></div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ======= PLATFORM LANDING (B2B) ======= -->
+    <section class="view" data-view-id="platform" data-active="true">
+      <div class="lp-hero">
+        <div>
+          <div class="lp-eyebrow"><span class="hero-dot"></span> The panel platform engineered for 2026</div>
+          <h1 class="lp-h1">Launch your SMM panel in five minutes. Keep <em>the margin</em>. Own the stack.</h1>
+          <p class="lp-sub">panelrunner is the only panel-as-a-service with a first-party Steam bot farm, a modern SPA front-end, and transparent pricing. Migrate from PerfectPanel in ten minutes — your tenants' API keys keep working.</p>
+          <div class="lp-cta-row">
+            <button class="btn btn-primary" onclick="go('pricing')">Launch your panel →</button>
+            <button class="btn" onclick="go('services')">See a live panel demo</button>
+          </div>
+          <div class="lp-badge-row">
+            <span><strong>320</strong>operators</span>
+            <span><strong>1.4M</strong>orders delivered</span>
+            <span><strong>99.74%</strong>uptime 30d</span>
+            <span><strong>&lt;90s</strong>avg order start</span>
+          </div>
+        </div>
+        <div class="lp-hero-art">
+          <pre><span class="c"># spin up your panel · 5 min</span>
+<span class="k">$</span> curl -sSL panelrunner.com/launch \
+    -d <span class="s">"subdomain=mypanel"</span> \
+    -d <span class="s">"theme=noir"</span> \
+    -d <span class="s">"email=you@domain.com"</span>
+
+<span class="ok">✓</span> subdomain reserved      mypanel.panelrunner.com
+<span class="ok">✓</span> ssl issued              let's encrypt
+<span class="ok">✓</span> catalog seeded          342 own + 3,868 resold
+<span class="ok">✓</span> steam farm wired        92 workers online
+<span class="ok">✓</span> payment gateways        crypto · cards · UPI
+<span class="ok">✓</span> ready to onboard customers
+
+<span class="k">→</span> next: pick your markup, open for business</pre>
+        </div>
+      </div>
+
+      <div class="lp-sec">
+        <div class="lp-sec-eye">Why panelrunner</div>
+        <h2 class="lp-sec-h">Three things nobody else in this niche has.</h2>
+        <p class="lp-sec-sub">PerfectPanel runs on 2015-era PHP and resells everything. We built a modern stack, we own our catalog's hero service, and we publish our pricing on the homepage. That's the whole pitch.</p>
+        <div class="lp-feat-grid">
+          <div class="lp-feat">
+            <div class="lp-feat-ic">01 · Steam farm</div>
+            <h3 class="lp-feat-t">The only panel platform with first-party bot infrastructure.</h3>
+            <p class="lp-feat-b">Our in-house Steam farm serves every tenant panel as a built-in provider. 10–30× the per-unit margin of resold social services, in a niche nobody else is building for. Nobody on PerfectPanel can match the prices.</p>
+          </div>
+          <div class="lp-feat">
+            <div class="lp-feat-ic">02 · Zero migration pain</div>
+            <h3 class="lp-feat-t">PerfectPanel v2 API compatible out of the box.</h3>
+            <p class="lp-feat-b">Your tenants' bots, Zapier integrations, child-panel API calls keep working after the switch. Import your catalog + pending orders in 10 minutes with our migration tool. Export anytime — no vendor lock-in.</p>
+          </div>
+          <div class="lp-feat">
+            <div class="lp-feat-ic">03 · Transparent pricing</div>
+            <h3 class="lp-feat-t">22–37% cheaper than PerfectPanel, no hidden tiers.</h3>
+            <p class="lp-feat-b">$39/mo per L1 panel, $15/mo per child panel, 0.5% fee on orders routed through external providers, zero fee on your own catalog. Published on the pricing page — not gated behind a sales call.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-sec">
+        <div class="lp-sec-eye">Head to head</div>
+        <h2 class="lp-sec-h">panelrunner vs. PerfectPanel</h2>
+        <p class="lp-sec-sub">Everything we know PerfectPanel charges vs. what we charge. If anything here is wrong, email us — we'll fix it.</p>
+        <div class="lp-cmp-wrap">
+          <table class="lp-cmp">
+            <thead>
+              <tr><th></th><th class="them">PerfectPanel</th><th class="us">panelrunner</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="label">L1 panel · monthly</td><td class="them">$50</td><td class="us">$39 · 22% less</td></tr>
+              <tr><td class="label">Child panel · monthly</td><td class="them">$24 each</td><td class="us">$15 each · 37% less</td></tr>
+              <tr><td class="label">Per-order fee</td><td class="them">~1% (opaque)</td><td class="us">0.5% external · 0% own catalog</td></tr>
+              <tr><td class="label">Own-farm services</td><td class="them">None — pure reseller</td><td class="us">Steam farm built-in · exclusive</td></tr>
+              <tr><td class="label">Stack</td><td class="them">PHP · Bootstrap 3 · jQuery</td><td class="us">Node 20 · Next 14 · Postgres</td></tr>
+              <tr><td class="label">Mobile Lighthouse score</td><td class="them">42 (per operator reports)</td><td class="us">96</td></tr>
+              <tr><td class="label">Tenant onboarding</td><td class="them">Manual · hours of setup</td><td class="us">Self-serve · live in 5 min</td></tr>
+              <tr><td class="label">Custom domain SSL</td><td class="them">Manual DNS + cert</td><td class="us">Automated · Caddy + Cloudflare</td></tr>
+              <tr><td class="label">Themes day one</td><td class="them">1 default · pay for others</td><td class="us">5 themes + full CSS editor</td></tr>
+              <tr><td class="label">Provider marketplace</td><td class="them">Vendor-queued integrations</td><td class="us">Self-serve + 3rd-party listings</td></tr>
+              <tr><td class="label">Data export</td><td class="them">Locked in</td><td class="us">Full Postgres dump on request</td></tr>
+              <tr><td class="label">Command palette · keyboard-first</td><td class="them">No</td><td class="us">⌘K · 20+ shortcuts</td></tr>
+              <tr><td class="label">Public status page</td><td class="them">None</td><td class="us">Real-time · 90d uptime bars</td></tr>
+              <tr><td class="label">Support channel</td><td class="them">Telegram · Russian ops</td><td class="us">Telegram + email · English + ES</td></tr>
+              <tr><td class="label">Jurisdiction</td><td class="them">CIS · OFAC risk</td><td class="us">BVI · neutral</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="lp-sec">
+        <div class="lp-sec-eye">What you get</div>
+        <h2 class="lp-sec-h">Every operator feature that matters, shipped on day one.</h2>
+        <p class="lp-sec-sub">No feature flags, no tier gatekeeping, no "contact sales for enterprise." Every panel runs the same engine.</p>
+        <div class="lp-cap-grid">
+          <div class="lp-cap"><div class="lp-cap-ic">⌘K</div><div><div class="lp-cap-t">Command palette</div><div class="lp-cap-b">Jump to any service, order or page in two keystrokes.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">◴</div><div><div class="lp-cap-t">Drip-feed</div><div class="lp-cap-b">Deliver orders over days, visual calendar preview.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">📅</div><div><div class="lp-cap-t">Scheduled orders</div><div class="lp-cap-b">Queue now, start at any time. Supports timezones.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">⟲</div><div><div class="lp-cap-t">Refill engine</div><div class="lp-cap-b">30-day auto-refill, one-click manual refill, free.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">⚖</div><div><div class="lp-cap-t">Service comparison</div><div class="lp-cap-b">Check 2+ services, see spec sheets side by side.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">⌸</div><div><div class="lp-cap-t">Mass orders</div><div class="lp-cap-b">Paste 500 orders at once, review, submit.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">⌇</div><div><div class="lp-cap-t">Child panels</div><div class="lp-cap-b">L2 resellers inherit your catalog, add their markup.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">⟷</div><div><div class="lp-cap-t">Provider marketplace</div><div class="lp-cap-b">Us + verified 3rd-parties + BYO upstream keys.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">⌾</div><div><div class="lp-cap-t">API v2</div><div class="lp-cap-b">PerfectPanel-compatible. OpenAPI 3.1. SDKs ship.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">⏻</div><div><div class="lp-cap-t">Webhooks</div><div class="lp-cap-b">Order status, refill, dispute — pushed to your URL.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">◉</div><div><div class="lp-cap-t">Public status</div><div class="lp-cap-b">status.panelrunner.com · 90-day uptime bars.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">⌧</div><div><div class="lp-cap-t">Custom domain</div><div class="lp-cap-b">Point your own CNAME, SSL auto-issued in 60s.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">⚙</div><div><div class="lp-cap-t">Theme editor</div><div class="lp-cap-b">5 built-in themes, custom colors, upload your CSS.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">₿</div><div><div class="lp-cap-t">Crypto payments</div><div class="lp-cap-b">NOWPayments built-in. BTC, LTC, USDT, ETH, XMR.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">$</div><div><div class="lp-cap-t">Card gateways</div><div class="lp-cap-b">Cardinity, BigPay, Payzink. Bring your own creds.</div></div></div>
+          <div class="lp-cap"><div class="lp-cap-ic">⧈</div><div><div class="lp-cap-t">Regional rails</div><div class="lp-cap-b">PhonePe UPI, Binance Pay, Jazzcash coming.</div></div></div>
+        </div>
+      </div>
+
+      <div class="lp-sec">
+        <div class="lp-sec-eye">Two-sided marketplace</div>
+        <h2 class="lp-sec-h">List your services. Reach every panel on panelrunner.</h2>
+        <p class="lp-sec-sub">If you're a provider — you run bot infrastructure, an API, or a catalog nobody else has — list on our marketplace. Every tenant panel can enable you with one click. You stop needing your own panel, your own marketing, your own support.</p>
+        <div class="lp-cta-row">
+          <button class="btn btn-primary">Apply as a provider →</button>
+          <button class="btn">Browse the marketplace</button>
+        </div>
+      </div>
+
+      <div class="lp-sec">
+        <div class="lp-sec-eye">FAQ</div>
+        <h2 class="lp-sec-h">Questions we get asked twice a week.</h2>
+        <div style="max-width: 760px;">
+          <div class="lp-faq-item" data-open="true" onclick="this.dataset.open = (this.dataset.open === 'false').toString();">
+            <div class="lp-faq-q">Can I migrate from PerfectPanel without downtime?<span class="chv">+</span></div>
+            <div class="lp-faq-a">Yes. Point us at your PerfectPanel admin API, we import your catalog and pending orders in ten minutes. Your tenants' existing API keys keep working because we speak PerfectPanel v2 API. You can run both panels in parallel for a cutover week. Worst case: you cancel and export your Postgres dump.</div>
+          </div>
+          <div class="lp-faq-item" data-open="false" onclick="this.dataset.open = (this.dataset.open === 'false').toString();">
+            <div class="lp-faq-q">Do I need my own payment processor for my end-customers?<span class="chv">+</span></div>
+            <div class="lp-faq-a">Yes, and that's a feature. Your end-customer traffic runs on the gateways you choose (NOWPayments, Cardinity, BigPay, Binance Pay, PhonePe — we ship the integrations). If one shuts you down, you swap another in. We only collect your SaaS fee, which is a boring $39/mo subscription that Stripe will happily take.</div>
+          </div>
+          <div class="lp-faq-item" data-open="false" onclick="this.dataset.open = (this.dataset.open === 'false').toString();">
+            <div class="lp-faq-q">What if Valve gets angry about the Steam farm?<span class="chv">+</span></div>
+            <div class="lp-faq-a">Three fallbacks. (1) Your catalog still covers every other platform via resold providers — your panel doesn't die, we just lose the headline product. (2) The bot infrastructure is repurposable to any session-based service (Twitch chatters, Telegram joiners, Discord members). (3) Stack Services is a separate corporate entity from the platform. We've insulated the risk.</div>
+          </div>
+          <div class="lp-faq-item" data-open="false" onclick="this.dataset.open = (this.dataset.open === 'false').toString();">
+            <div class="lp-faq-q">Can I resell my own services through my panel?<span class="chv">+</span></div>
+            <div class="lp-faq-a">Yes. Add a custom service in your admin, set the price, keep 100% of the margin. Or apply to our marketplace to expose that same service to every other tenant panel and earn from their traffic too.</div>
+          </div>
+          <div class="lp-faq-item" data-open="false" onclick="this.dataset.open = (this.dataset.open === 'false').toString();">
+            <div class="lp-faq-q">What's the real monthly cost to run a panel?<span class="chv">+</span></div>
+            <div class="lp-faq-a">$39/mo panelrunner subscription + ~$10/mo custom domain (if you use one) + gateway fees on your traffic (1-3% from providers). That's it. No ad budget required to launch — your catalog seeds from our marketplace on day one.</div>
+          </div>
+          <div class="lp-faq-item" data-open="false" onclick="this.dataset.open = (this.dataset.open === 'false').toString();">
+            <div class="lp-faq-q">Do you support child panels (L2 resellers)?<span class="chv">+</span></div>
+            <div class="lp-faq-a">Yes. Your L2 resellers inherit your catalog, set their own markup, and pay you (not us) directly. We bill you $15/mo per active child panel. L3 (sub-sub-panels) can be enabled on request for enterprise accounts.</div>
+          </div>
+          <div class="lp-faq-item" data-open="false" onclick="this.dataset.open = (this.dataset.open === 'false').toString();">
+            <div class="lp-faq-q">How do you compare to open-source panel scripts ($29-$50 one-time)?<span class="chv">+</span></div>
+            <div class="lp-faq-a">A cheaper one-time script means you host it, patch it, secure it, handle provider integrations, deal with payment gateway terminations, and build every feature yourself. We ship all that for $39/mo. The math breaks even in your first month if you value your time at more than $1/hour.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-cta-band">
+        <div>
+          <h3>Launch your panel today.</h3>
+          <p>5 minutes end-to-end. 30 days free, no card to start.</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn" onclick="go('services')">See the demo</button>
+          <button class="btn btn-primary" onclick="go('pricing')">Pick a plan →</button>
+        </div>
+      </div>
+
+      <div class="lp-foot">
+        <div class="lp-foot-grid">
+          <div class="lp-foot-col">
+            <div class="lp-foot-brand">panelrunner</div>
+            <div class="lp-foot-tag">The modern panel-as-a-service for SMM operators. Steam farm built-in. PerfectPanel-compatible API.</div>
+          </div>
+          <div class="lp-foot-col">
+            <h5>Product</h5>
+            <ul>
+              <li><a onclick="go('platform')">Platform</a></li>
+              <li><a onclick="go('pricing')">Pricing</a></li>
+              <li><a>Marketplace</a></li>
+              <li><a>Changelog</a></li>
+            </ul>
+          </div>
+          <div class="lp-foot-col">
+            <h5>Resources</h5>
+            <ul>
+              <li><a onclick="go('api-docs')">API docs</a></li>
+              <li><a onclick="go('status')">Status</a></li>
+              <li><a onclick="go('blog')">Blog</a></li>
+              <li><a>Migration guide</a></li>
+            </ul>
+          </div>
+          <div class="lp-foot-col">
+            <h5>Company</h5>
+            <ul>
+              <li><a>About</a></li>
+              <li><a>Contact</a></li>
+              <li><a>Terms</a></li>
+              <li><a>Privacy</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="lp-foot-bot">
+          <div>© 2026 panelrunner · BVI · All rights reserved</div>
+          <div>built for operators, not VCs</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= PRICING ======= -->
+    <section class="view" data-view-id="pricing">
+      <div style="padding: 48px 0 32px;">
+        <div class="lp-eyebrow"><span class="hero-dot"></span> Transparent pricing · published since day one</div>
+        <h1 class="lp-h1" style="font-size: 44px;">Pay for the panel. Keep <em>your margin</em>.</h1>
+        <p class="lp-sub">Every tier ships every feature. No gated catalog, no "enterprise call us." The only difference between plans is how many child panels and marketplace providers you unlock.</p>
+      </div>
+
+      <div class="pr-grid">
+        <div class="pr-card">
+          <div class="pr-tier">STARTER</div>
+          <h3 class="pr-name">Solo</h3>
+          <div class="pr-price"><span class="v">$19</span><span class="u">/ month</span></div>
+          <div class="pr-sub">Your first panel. Everything to launch and run.</div>
+          <ul class="pr-feat">
+            <li>1 L1 panel</li>
+            <li>Stack Services catalog built-in</li>
+            <li>5 provider integrations</li>
+            <li>1 custom domain</li>
+            <li>1 theme (noir or default)</li>
+            <li>Crypto payments (NOWPayments)</li>
+            <li class="no">Child panels</li>
+            <li class="no">Marketplace listing</li>
+          </ul>
+          <button class="btn pr-cta">Start free 30d</button>
+        </div>
+
+        <div class="pr-card hero">
+          <div class="pr-tier">POPULAR</div>
+          <h3 class="pr-name">Operator</h3>
+          <div class="pr-price"><span class="v">$39</span><span class="u">/ month</span></div>
+          <div class="pr-sub">Serious operators. Child panels and full gateway stack.</div>
+          <ul class="pr-feat">
+            <li>1 L1 panel</li>
+            <li><strong>Up to 3 child panels</strong> included</li>
+            <li>Stack Services + unlimited providers</li>
+            <li>1 custom domain</li>
+            <li>5 themes + CSS editor</li>
+            <li>All payment gateways (crypto + cards + UPI)</li>
+            <li>API v2 + webhooks</li>
+            <li>Priority Telegram support</li>
+          </ul>
+          <button class="btn btn-primary pr-cta">Start free 30d →</button>
+        </div>
+
+        <div class="pr-card">
+          <div class="pr-tier">SCALE</div>
+          <h3 class="pr-name">Agency</h3>
+          <div class="pr-price"><span class="v">$99</span><span class="u">/ month</span></div>
+          <div class="pr-sub">Running a stable. Unlimited childs, white-label everything.</div>
+          <ul class="pr-feat">
+            <li>1 L1 panel</li>
+            <li><strong>Up to 15 child panels</strong> included</li>
+            <li>Stack Services + unlimited providers</li>
+            <li>5 custom domains</li>
+            <li>White-label removal (no "powered by")</li>
+            <li>Dedicated worker pool (no queue sharing)</li>
+            <li>Marketplace listing · verified tier</li>
+            <li>SLA 99.9% uptime</li>
+          </ul>
+          <button class="btn pr-cta">Start free 30d</button>
+        </div>
+
+        <div class="pr-card">
+          <div class="pr-tier">ENTERPRISE</div>
+          <h3 class="pr-name">Infra</h3>
+          <div class="pr-price"><span class="v">custom</span></div>
+          <div class="pr-sub">Self-hosted, SLA'd, your legal entity. Email for a quote.</div>
+          <ul class="pr-feat">
+            <li>Unlimited L1 + child panels</li>
+            <li><strong>Self-hosted option</strong> (your Hetzner/AWS)</li>
+            <li>L3 depth unlocked</li>
+            <li>Postgres audit export</li>
+            <li>Dedicated support engineer</li>
+            <li>Custom provider integrations built for you</li>
+            <li>Contract SLA + source escrow</li>
+            <li>Priority bug fixes</li>
+          </ul>
+          <button class="btn pr-cta">Contact sales</button>
+        </div>
+      </div>
+
+      <div class="lp-sec" style="padding: 40px 0 20px; border-bottom: none;">
+        <div class="lp-sec-eye">Beyond the base plan</div>
+        <h2 class="lp-sec-h" style="font-size: 22px;">Add-ons · all transparent</h2>
+        <div class="pr-addons">
+          <div class="pr-addon"><div class="pr-addon-l">Extra child panel</div><div class="pr-addon-v">$15 / month</div><div class="pr-addon-b">Each L2 reseller beyond your plan's cap</div></div>
+          <div class="pr-addon"><div class="pr-addon-l">External provider fee</div><div class="pr-addon-v">0.5% per order</div><div class="pr-addon-b">On orders routed through 3rd-party providers, not Stack Services</div></div>
+          <div class="pr-addon"><div class="pr-addon-l">Stack Services orders</div><div class="pr-addon-v">0% platform fee</div><div class="pr-addon-b">You pay the service's listed price, nothing more</div></div>
+          <div class="pr-addon"><div class="pr-addon-l">Extra custom domain</div><div class="pr-addon-v">$5 / month</div><div class="pr-addon-b">SSL auto-issued, unlimited bandwidth</div></div>
+          <div class="pr-addon"><div class="pr-addon-l">Marketplace listing (Listed)</div><div class="pr-addon-v">$99 / month + 4%</div><div class="pr-addon-b">For providers · basic shelf placement</div></div>
+          <div class="pr-addon"><div class="pr-addon-l">Marketplace (Verified)</div><div class="pr-addon-v">$199 / month + 3%</div><div class="pr-addon-b">Badge, sort priority, + Featured add-ons available</div></div>
+        </div>
+      </div>
+
+      <div class="lp-cta-band">
+        <div>
+          <h3>Ready to ship?</h3>
+          <p>No card required for the 30-day trial. Cancel anytime.</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn">Talk to us on Telegram</button>
+          <button class="btn btn-primary" onclick="go('services')">See the panel demo →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= SERVICES ======= -->
+    <section class="view" data-view-id="services">
+      <div class="hero">
+        <div class="hero-eyebrow"><span class="hero-dot"></span> live · 92 workers online</div>
+        <h2>One panel. <em>Our own</em> Steam farm. Everything else resold at honest margin.</h2>
+        <p>4,210 services across 14 platforms. Every service is labeled by source — ours or theirs, no bait. Dual pricing per 1k and per unit. Star to pin. Checkbox to compare. Cmd+K anything.</p>
+        <div class="ticker">
+          <span>▶</span><span class="ticker-l">Delivered</span><span class="ticker-n" id="live-count">14,382,947</span>
+          <span class="ticker-sep">·</span><span class="ticker-l">Live</span><span class="ticker-n">1,284</span>
+          <span class="ticker-sep">·</span><span class="ticker-l">Avg start</span><span class="ticker-n">82s</span>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="plat-group">
+          <button class="plat" data-sel="true">All</button>
+          <button class="plat">🎮 Steam</button>
+          <button class="plat">📷 Instagram</button>
+          <button class="plat">🎵 TikTok</button>
+          <button class="plat">▶ YouTube</button>
+          <button class="plat">f Facebook</button>
+          <button class="plat">𝕏 Twitter</button>
+          <button class="plat">▶ Twitch</button>
+          <button class="plat">♫ Spotify</button>
+          <button class="plat">in LinkedIn</button>
+          <button class="plat">▸ More</button>
+        </div>
+        <div class="filter-sep"></div>
+        <input type="text" class="filter-search" placeholder="service id or keyword...">
+        <div class="toggle" data-on="true" onclick="this.dataset.on = (this.dataset.on === 'false').toString();">⬢ Own only</div>
+        <div class="toggle" onclick="this.dataset.on = (this.dataset.on === 'false').toString();">⟲ Has refill</div>
+        <div class="toggle" onclick="this.dataset.on = (this.dataset.on === 'false').toString();">★ Starred</div>
+      </div>
+
+      <!-- Pinned (favorites) -->
+      <div class="cat" data-open="true">
+        <div class="cat-head" onclick="toggleCat(this)">
+          <div class="cat-path"><span class="pin">★</span> <span class="s">pinned</span></div>
+          <div class="cat-meta">1 service · your favorites <span class="cat-chev">▾</span></div>
+        </div>
+        <div class="cat-body">
+          <div class="svc">
+            <div class="svc-row" onclick="toggleSvc(this.parentElement, event)">
+              <button class="svc-star" data-on="true" onclick="toggleStar(event, this)" title="Pinned">★</button>
+              <div class="svc-id">#8121</div>
+              <div class="svc-name"><span class="own-tag">OWN</span>Steam Broadcast Viewers · 2 hour · Realistic<span class="svc-tags"><span class="svc-tag">Instant</span></span></div>
+              <div class="svc-quality" title="SLA 30d: 99.4% delivered on-time, 0.2% drop"><span class="q-stars">★★★★★</span><span class="q-n">5.0</span></div>
+              <div class="svc-price">$3.60<span class="u1">$0.0036 ea · /1k</span></div>
+              <div class="svc-min">10</div>
+              <div class="svc-max">2,000</div>
+              <div class="svc-time">~90 sec</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Steam / comments -->
+      <div class="cat" data-open="true">
+        <div class="cat-head" onclick="toggleCat(this)">
+          <div class="cat-path"><span class="p">~</span><span class="p">/</span><span class="s">steam</span><span class="p">/</span><span class="s">comments</span> <span class="own">[own]</span></div>
+          <div class="cat-meta">3 services · refill 30d · own farm <span class="cat-chev">▾</span></div>
+        </div>
+        <div class="cat-body">
+          <div class="svc" data-open="true">
+            <div class="svc-row" onclick="toggleSvc(this.parentElement, event)">
+              <button class="svc-star" onclick="toggleStar(event, this)" title="Star to pin">☆</button>
+              <div class="svc-id">#8101</div>
+              <div class="svc-name"><span class="own-tag">OWN</span>SV1 — Steam Profile Comments · L10+ · Phone-Verified · Custom text<span class="svc-tags"><span class="svc-tag r">R30</span><span class="svc-tag">Instant</span></span></div>
+              <div class="svc-quality" title="SLA 30d: 99.1% delivered, 0.4% drop"><span class="q-stars">★★★★★</span><span class="q-n">4.9</span></div>
+              <div class="svc-price">$1.80<span class="u1">$0.0018 ea · /1k</span></div>
+              <div class="svc-min">10</div>
+              <div class="svc-max">5,000</div>
+              <div class="svc-time">~6 min</div>
+            </div>
+            <div class="svc-exp">
+              <div class="svc-exp-grid">
+                <div>
+                  <div class="exp-field">
+                    <label>Target · Steam profile URL or SteamID64</label>
+                    <input type="text" value="https://steamcommunity.com/profiles/76561198044739662">
+                  </div>
+                  <div class="exp-field">
+                    <label>Quantity <span>min 10 · max 5,000</span></label>
+                    <input type="number" value="500" oninput="updExpSummary(this)">
+                  </div>
+                  <div class="exp-field">
+                    <label>Comment source</label>
+                    <select><option>Auto-generated (randomized)</option><option>My saved list</option><option>Custom lines below</option></select>
+                  </div>
+                  <div class="exp-field">
+                    <label>Custom lines (one per line)</label>
+                    <textarea placeholder="gg nice profile&#10;+rep solid trader"></textarea>
+                  </div>
+
+                  <div class="adv-row">
+                    <button class="adv-toggle" onclick="toggleAdv(this, 'dripfeed')">⟲ Drip-feed</button>
+                    <button class="adv-toggle" onclick="toggleAdv(this, 'schedule')">📅 Schedule later</button>
+                    <button class="adv-toggle" onclick="toggleAdv(this, 'notify')">🔔 Notify on complete</button>
+                  </div>
+
+                  <div class="adv-panel" data-key="dripfeed">
+                    <div class="adv-head">⟲ Drip-feed · spread delivery over time</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                      <div class="exp-field" style="margin-bottom: 8px;">
+                        <label>Deliver over</label>
+                        <input type="number" value="5" min="1" max="30"> <span class="hint" style="font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim);">days</span>
+                      </div>
+                      <div class="exp-field" style="margin-bottom: 8px;">
+                        <label>Per day (auto)</label>
+                        <input type="text" value="100 / day" readonly style="color: var(--accent-text);">
+                      </div>
+                    </div>
+                    <div style="font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 8px;">Preview · next 7 days</div>
+                    <div class="mini-cal">
+                      <div class="mini-cal-day full">100</div><div class="mini-cal-day full">100</div><div class="mini-cal-day full">100</div><div class="mini-cal-day full">100</div><div class="mini-cal-day full">100</div><div class="mini-cal-day"></div><div class="mini-cal-day"></div>
+                    </div>
+                  </div>
+
+                  <div class="adv-panel" data-key="schedule">
+                    <div class="adv-head">📅 Schedule start time</div>
+                    <div class="exp-field" style="margin-bottom: 8px;">
+                      <label>Start at (UTC)</label>
+                      <input type="datetime-local" value="2026-11-20T09:00">
+                    </div>
+                    <div class="schedule-presets">
+                      <button class="preset">+1 hour</button>
+                      <button class="preset">+6 hours</button>
+                      <button class="preset">Tomorrow 9am</button>
+                      <button class="preset">Next Monday</button>
+                    </div>
+                  </div>
+
+                  <div class="adv-panel" data-key="notify">
+                    <div class="adv-head">🔔 Delivery notifications</div>
+                    <div class="exp-field" style="margin-bottom: 6px;">
+                      <label><input type="checkbox" checked style="width:auto; margin-right: 6px;"> Email me on start + complete</label>
+                    </div>
+                    <div class="exp-field" style="margin-bottom: 0;">
+                      <label><input type="checkbox" style="width:auto; margin-right: 6px;"> Discord webhook</label>
+                      <input type="text" placeholder="https://discord.com/api/webhooks/...">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="exp-summary">
+                  <div class="r"><span>Qty</span><span class="v">500</span></div>
+                  <div class="r"><span>Rate / 1k</span><span class="v">$1.80</span></div>
+                  <div class="r"><span>Per unit</span><span class="v">$0.0018</span></div>
+                  <div class="r"><span>Refill</span><span class="v">30 days</span></div>
+                  <div class="r"><span>Quality</span><span class="v" style="color: var(--warn);">★★★★★ 4.9</span></div>
+                  <div class="r"><span>Source</span><span class="v" style="color: var(--accent-text);">OWN FARM</span></div>
+                  <div class="r"><span>Est. start</span><span class="v">~90s</span></div>
+                  <div class="r total"><span>Charge</span><span class="v">$0.90</span></div>
+                  <button class="btn btn-primary" style="width: 100%; margin-top: 12px;" onclick="submitOrder()">✓ Submit order</button>
+                  <div style="text-align: center; font-size: 10px; color: var(--fg-dim); margin-top: 8px;">bal $42.80 → $41.90</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="svc">
+            <div class="svc-row" onclick="toggleSvc(this.parentElement, event)">
+              <button class="svc-star" onclick="toggleStar(event, this)">☆</button>
+              <div class="svc-id">#8102</div>
+              <div class="svc-name"><span class="own-tag">OWN</span>SV2 — Steam Profile Comments · L5+ · Randomized pool · Drip 6h<span class="svc-tags"><span class="svc-tag r">R30</span><span class="svc-tag">Drip</span></span></div>
+              <div class="svc-quality"><span class="q-stars">★★★★<span class="dim">☆</span></span><span class="q-n">4.5</span></div>
+              <div class="svc-price">$1.20<span class="u1">$0.0012 ea · /1k</span></div>
+              <div class="svc-min">10</div><div class="svc-max">10,000</div><div class="svc-time">~2 hrs</div>
+            </div>
+          </div>
+          <div class="svc">
+            <div class="svc-row" onclick="toggleSvc(this.parentElement, event)">
+              <button class="svc-star" onclick="toggleStar(event, this)">☆</button>
+              <div class="svc-id">#8103</div>
+              <div class="svc-name"><span class="own-tag">OWN</span>SV3 — Steam Group Followers · Any level · Instant<span class="svc-tags"><span class="svc-tag">NO REFILL</span></span></div>
+              <div class="svc-quality"><span class="q-stars">★★★★<span class="dim">☆</span></span><span class="q-n">4.3</span></div>
+              <div class="svc-price">$0.20<span class="u1">$0.0002 ea · /1k</span></div>
+              <div class="svc-min">50</div><div class="svc-max">50,000</div><div class="svc-time">~14 min</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Steam / broadcast -->
+      <div class="cat" data-open="true">
+        <div class="cat-head" onclick="toggleCat(this)">
+          <div class="cat-path"><span class="p">~</span><span class="p">/</span><span class="s">steam</span><span class="p">/</span><span class="s">broadcast</span> <span class="own">[own]</span></div>
+          <div class="cat-meta">3 services · instant start · own farm <span class="cat-chev">▾</span></div>
+        </div>
+        <div class="cat-body">
+          <div class="svc">
+            <div class="svc-row" onclick="toggleSvc(this.parentElement, event)">
+              <button class="svc-star" onclick="toggleStar(event, this)">☆</button>
+              <div class="svc-id">#8120</div>
+              <div class="svc-name"><span class="own-tag">OWN</span>Steam Broadcast Viewers · 30 min · Realistic<span class="svc-tags"><span class="svc-tag">Instant</span></span></div>
+              <div class="svc-quality"><span class="q-stars">★★★★★</span><span class="q-n">4.9</span></div>
+              <div class="svc-price">$0.90<span class="u1">$0.0009 ea · /1k</span></div>
+              <div class="svc-min">10</div><div class="svc-max">2,000</div><div class="svc-time">~90 sec</div>
+            </div>
+          </div>
+          <div class="svc">
+            <div class="svc-row" onclick="toggleSvc(this.parentElement, event)">
+              <button class="svc-star" onclick="toggleStar(event, this)">☆</button>
+              <div class="svc-id">#8122</div>
+              <div class="svc-name"><span class="own-tag">OWN</span>Steam Idle Hours · 24h · Any game · Up to 32 parallel<span class="svc-tags"><span class="svc-tag">Instant</span></span></div>
+              <div class="svc-quality"><span class="q-stars">★★★★★</span><span class="q-n">5.0</span></div>
+              <div class="svc-price">$1.20<span class="u1">per 24h</span></div>
+              <div class="svc-min">1</div><div class="svc-max">168</div><div class="svc-time">instant</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TikTok -->
+      <div class="cat" data-open="false">
+        <div class="cat-head" onclick="toggleCat(this)">
+          <div class="cat-path"><span class="p">~</span><span class="p">/</span><span class="s">tiktok</span><span class="p">/</span><span class="s">likes</span><span class="p">/</span><span class="s">from-ads</span></div>
+          <div class="cat-meta">1 service · 0% drop · refill 30d <span class="cat-chev">▾</span></div>
+        </div>
+        <div class="cat-body">
+          <div class="svc">
+            <div class="svc-row" onclick="toggleSvc(this.parentElement, event)">
+              <button class="svc-star" onclick="toggleStar(event, this)">☆</button>
+              <div class="svc-id">#3256</div>
+              <div class="svc-name">TikTok Likes · From ADS · Instant · No drop · 30-day refill</div>
+              <div class="svc-quality"><span class="q-stars">★★★★<span class="dim">☆</span></span><span class="q-n">4.4</span></div>
+              <div class="svc-price">$0.56<span class="u1">$0.00056 ea · /1k</span></div>
+              <div class="svc-min">1,000</div><div class="svc-max">10M</div><div class="svc-time">~2h 32m</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instagram -->
+      <div class="cat" data-open="false">
+        <div class="cat-head" onclick="toggleCat(this)">
+          <div class="cat-path"><span class="p">~</span><span class="p">/</span><span class="s">instagram</span><span class="p">/</span><span class="s">followers</span><span class="p">/</span><span class="s">real</span></div>
+          <div class="cat-meta">2 services · refill 30d <span class="cat-chev">▾</span></div>
+        </div>
+        <div class="cat-body">
+          <div class="svc">
+            <div class="svc-row" onclick="toggleSvc(this.parentElement, event)">
+              <button class="svc-star" onclick="toggleStar(event, this)">☆</button>
+              <div class="svc-id">#15561</div>
+              <div class="svc-name">Instagram Followers · Real · 1k-3k/day · Instant</div>
+              <div class="svc-quality"><span class="q-stars">★★★★<span class="dim">☆</span></span><span class="q-n">4.2</span></div>
+              <div class="svc-price">$1.26<span class="u1">$0.00126 ea · /1k</span></div>
+              <div class="svc-min">100</div><div class="svc-max">500k</div><div class="svc-time">~1h 10m</div>
+            </div>
+          </div>
+          <div class="svc">
+            <div class="svc-row" onclick="toggleSvc(this.parentElement, event)">
+              <button class="svc-star" onclick="toggleStar(event, this)">☆</button>
+              <div class="svc-id">#14887</div>
+              <div class="svc-name">Instagram Followers · HQ · Non-drop · Lifetime refill</div>
+              <div class="svc-quality"><span class="q-stars">★★★★★</span><span class="q-n">4.7</span></div>
+              <div class="svc-price">$2.14<span class="u1">$0.00214 ea · /1k</span></div>
+              <div class="svc-min">100</div><div class="svc-max">100k</div><div class="svc-time">~3h 12m</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= MASS ORDER ======= -->
+    <section class="view" data-view-id="mass">
+      <div class="section"><div><h2>Mass order</h2><div class="sub">Paste up to 500 orders, one per line · format: <code style="font-family: var(--f-mono); color: var(--accent-text); background: var(--bg-elev); padding: 1px 6px; border-radius: 3px;">service_id | link | quantity</code></div></div></div>
+
+      <div class="card" style="margin-bottom: 14px;">
+        <h4>Paste orders</h4>
+        <textarea class="mass-textarea" placeholder="8101 | https://steamcommunity.com/profiles/76561198044739662 | 500
+8121 | https://steamcommunity.com/broadcast/watch/76561198044739662 | 200
+15561 | https://instagram.com/mytarget | 1000
+3256 | https://vt.tiktok.com/ZSk6tyrfA/ | 5000">8101 | https://steamcommunity.com/profiles/76561198044739662 | 500
+8121 | https://steamcommunity.com/broadcast/watch/76561198044739662 | 200
+15561 | https://instagram.com/mytarget | 1000
+3256 | https://vt.tiktok.com/ZSk6tyrfA/ | 5000</textarea>
+        <div style="display: flex; gap: 8px; margin-top: 10px; align-items: center;">
+          <button class="btn">Validate</button>
+          <button class="btn">Clear</button>
+          <div style="margin-left: auto; font-family: var(--f-mono); font-size: 11px; color: var(--fg-muted);">4 valid lines · 0 errors</div>
+        </div>
+      </div>
+
+      <div class="section"><div><h2 style="font-size: 14px; font-family: var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted);">Review</h2></div></div>
+
+      <div class="cat" data-open="true">
+        <div class="cat-head"><div class="cat-path"><span class="p">~</span><span class="p">/</span><span class="s">mass</span><span class="p">/</span><span class="s">review</span></div><div class="cat-meta">4 orders · total $11.26 <span class="cat-chev">▾</span></div></div>
+        <div class="cat-body">
+          <div class="svc"><div class="svc-row">
+            <button class="svc-star" style="color: var(--good);">✓</button>
+            <div class="svc-id">#8101</div>
+            <div class="svc-name"><span class="own-tag">OWN</span>Steam Profile Comments · L10+ · PV</div>
+            <div class="svc-quality"><span class="q-stars">★★★★★</span><span class="q-n">4.9</span></div>
+            <div class="svc-price">$0.90<span class="u1">500 × $1.80/k</span></div>
+            <div class="svc-min">500</div><div class="svc-max">—</div><div class="svc-time">valid</div>
+          </div></div>
+          <div class="svc"><div class="svc-row">
+            <button class="svc-star" style="color: var(--good);">✓</button>
+            <div class="svc-id">#8121</div>
+            <div class="svc-name"><span class="own-tag">OWN</span>Steam Broadcast Viewers · 2h</div>
+            <div class="svc-quality"><span class="q-stars">★★★★★</span><span class="q-n">5.0</span></div>
+            <div class="svc-price">$0.72<span class="u1">200 × $3.60/k</span></div>
+            <div class="svc-min">200</div><div class="svc-max">—</div><div class="svc-time">valid</div>
+          </div></div>
+          <div class="svc"><div class="svc-row">
+            <button class="svc-star" style="color: var(--good);">✓</button>
+            <div class="svc-id">#15561</div>
+            <div class="svc-name">Instagram Followers · Real · R30</div>
+            <div class="svc-quality"><span class="q-stars">★★★★<span class="dim">☆</span></span><span class="q-n">4.2</span></div>
+            <div class="svc-price">$1.26<span class="u1">1,000 × $1.26/k</span></div>
+            <div class="svc-min">1,000</div><div class="svc-max">—</div><div class="svc-time">valid</div>
+          </div></div>
+          <div class="svc"><div class="svc-row">
+            <button class="svc-star" style="color: var(--good);">✓</button>
+            <div class="svc-id">#3256</div>
+            <div class="svc-name">TikTok Likes · From ADS · R30</div>
+            <div class="svc-quality"><span class="q-stars">★★★★<span class="dim">☆</span></span><span class="q-n">4.4</span></div>
+            <div class="svc-price">$2.80<span class="u1">5,000 × $0.56/k</span></div>
+            <div class="svc-min">5,000</div><div class="svc-max">—</div><div class="svc-time">valid</div>
+          </div></div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding: 14px 16px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-lg);">
+        <div>
+          <div style="font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted);">Total charge</div>
+          <div style="font-family: var(--f-mono); font-size: 22px; font-weight: 600; color: var(--accent-text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em;">$5.68</div>
+          <div style="font-family: var(--f-mono); font-size: 10px; color: var(--fg-dim); margin-top: 2px;">bal $42.80 → $37.12</div>
+        </div>
+        <button class="btn btn-primary" onclick="submitMass()">✓ Submit all 4 orders</button>
+      </div>
+    </section>
+
+    <!-- ======= COMPARE ======= -->
+    <section class="view" data-view-id="compare">
+      <div class="section"><div><h2>Compare services</h2><div class="sub">Side-by-side spec sheet · star from any catalog row or check the Compare box</div></div></div>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Spec</th><th>#8101 · Steam Comments OWN</th><th>#8102 · Steam Comments OWN drip</th><th>#3256 · TikTok Likes Ads</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="label">Source</td><td style="color: var(--accent-text);">OWN FARM</td><td style="color: var(--accent-text);">OWN FARM</td><td>Peakerr</td></tr>
+          <tr><td class="label">Rate / 1k</td><td class="win">$1.80</td><td class="win">$1.20</td><td>$0.56</td></tr>
+          <tr><td class="label">Per unit</td><td>$0.0018</td><td>$0.0012</td><td>$0.00056</td></tr>
+          <tr><td class="label">Min</td><td>10</td><td>10</td><td>1,000</td></tr>
+          <tr><td class="label">Max</td><td>5,000</td><td>10,000</td><td>10,000,000</td></tr>
+          <tr><td class="label">Refill</td><td class="win">30 days</td><td class="win">30 days</td><td class="win">30 days</td></tr>
+          <tr><td class="label">Drop rate 30d</td><td class="win">0.4%</td><td>1.1%</td><td class="win">0%</td></tr>
+          <tr><td class="label">Avg start</td><td class="win">~90s</td><td>~2 hrs</td><td>~2h 32m</td></tr>
+          <tr><td class="label">Speed</td><td>15/min</td><td>60/hr drip</td><td>fast burst</td></tr>
+          <tr><td class="label">Quality · 30d</td><td class="win" style="color: var(--warn);">★★★★★ 4.9</td><td style="color: var(--warn);">★★★★☆ 4.5</td><td style="color: var(--warn);">★★★★☆ 4.4</td></tr>
+          <tr><td class="label">Dripfeed</td><td>No</td><td class="win">Yes (6h)</td><td>No</td></tr>
+          <tr><td class="label">Comment source</td><td class="win">You choose · auto / list / custom</td><td class="win">You choose</td><td>—</td></tr>
+          <tr><td class="label">For 500 units</td><td>$0.90</td><td class="win">$0.60</td><td>—</td></tr>
+          <tr><td class="label">Action</td><td><button class="btn btn-primary btn-xs">+ Order</button></td><td><button class="btn btn-primary btn-xs">+ Order</button></td><td><button class="btn btn-primary btn-xs">+ Order</button></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ======= FREE ======= -->
+    <section class="view" data-view-id="free">
+      <div class="section"><div><h2>Free tier</h2><div class="sub">One claim per account per 24h · signup required · abuse = ban</div></div></div>
+      <div class="cat" data-open="true">
+        <div class="cat-head"><div class="cat-path"><span class="p">~</span><span class="p">/</span><span class="s">free</span><span class="p">/</span><span class="s">daily</span> <span class="own">[live]</span></div><div class="cat-meta">3 freebies · refresh in 02:14:38 <span class="cat-chev">▾</span></div></div>
+        <div class="cat-body">
+          <div class="svc"><div class="svc-row">
+            <button class="svc-star">☆</button><div class="svc-id">F-01</div>
+            <div class="svc-name">Free — 50 Instagram Followers · Real · Instant</div>
+            <div class="svc-quality"><span class="q-stars">★★★★<span class="dim">☆</span></span><span class="q-n">4.2</span></div>
+            <div class="svc-price">FREE<span class="u1">1 claim</span></div>
+            <div class="svc-min">50</div><div class="svc-max">50</div><div class="svc-time">~2 min</div>
+          </div></div>
+          <div class="svc"><div class="svc-row">
+            <button class="svc-star">☆</button><div class="svc-id">F-02</div>
+            <div class="svc-name">Free — 100 TikTok Likes · HQ · Instant</div>
+            <div class="svc-quality"><span class="q-stars">★★★★<span class="dim">☆</span></span><span class="q-n">4.4</span></div>
+            <div class="svc-price">FREE<span class="u1">1 claim</span></div>
+            <div class="svc-min">100</div><div class="svc-max">100</div><div class="svc-time">~4 min</div>
+          </div></div>
+          <div class="svc"><div class="svc-row">
+            <button class="svc-star">☆</button><div class="svc-id">F-03</div>
+            <div class="svc-name">Free — 25 YouTube Views · Lifetime retention</div>
+            <div class="svc-quality"><span class="q-stars">★★★★★</span><span class="q-n">4.6</span></div>
+            <div class="svc-price">FREE<span class="u1">1 claim</span></div>
+            <div class="svc-min">25</div><div class="svc-max">25</div><div class="svc-time">~6 min</div>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= DASHBOARD ======= -->
+    <section class="view" data-view-id="dash">
+      <div class="section">
+        <div><h2>Dashboard</h2><div class="sub">krasko · 2 running · 1 queued · bal $42.80</div></div>
+        <div style="display: flex; gap: 8px;"><button class="btn" onclick="go('services')">+ Place order</button><button class="btn btn-primary" onclick="go('deposit')">Top up</button></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-l">Balance</div><div class="stat-v">$42.80</div><div class="stat-d flat">+10% bonus pending</div></div>
+        <div class="stat"><div class="stat-l">Active</div><div class="stat-v">02</div><div class="stat-d flat">1 queued</div></div>
+        <div class="stat"><div class="stat-l">Delivered · 30d</div><div class="stat-v">14,920</div><div class="stat-d up">↑ 22%</div></div>
+        <div class="stat"><div class="stat-l">Lifetime</div><div class="stat-v">$428</div><div class="stat-d flat">38 orders</div></div>
+      </div>
+
+      <!-- Spending donut -->
+      <div class="spend-card">
+        <svg class="spend-donut" viewBox="0 0 42 42">
+          <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--border)" stroke-width="3"/>
+          <!-- segments: 48% own steam, 24% tiktok, 14% instagram, 10% youtube, 4% other -->
+          <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--accent)" stroke-width="3" stroke-dasharray="48 52" stroke-dashoffset="25" transform="rotate(-90 21 21)"/>
+          <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--violet)" stroke-width="3" stroke-dasharray="24 76" stroke-dashoffset="-23" transform="rotate(-90 21 21)"/>
+          <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--info)" stroke-width="3" stroke-dasharray="14 86" stroke-dashoffset="-47" transform="rotate(-90 21 21)"/>
+          <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--warn)" stroke-width="3" stroke-dasharray="10 90" stroke-dashoffset="-61" transform="rotate(-90 21 21)"/>
+          <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--fg-dim)" stroke-width="3" stroke-dasharray="4 96" stroke-dashoffset="-71" transform="rotate(-90 21 21)"/>
+          <text x="21" y="20" text-anchor="middle" font-family="JetBrains Mono" font-size="5" fill="var(--fg)" font-weight="600">$127</text>
+          <text x="21" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="2.5" fill="var(--fg-dim)">30d spend</text>
+        </svg>
+        <div style="min-width: 0;">
+          <div style="font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-muted); margin-bottom: 14px;">Spending by platform · 30d</div>
+          <div class="spend-legend">
+            <div class="spend-row"><span class="spend-dot" style="background: var(--accent);"></span><span class="label">Steam · own farm</span><span class="v">$60.96</span><span class="pct">48%</span></div>
+            <div class="spend-row"><span class="spend-dot" style="background: var(--violet);"></span><span class="label">TikTok</span><span class="v">$30.48</span><span class="pct">24%</span></div>
+            <div class="spend-row"><span class="spend-dot" style="background: var(--info);"></span><span class="label">Instagram</span><span class="v">$17.78</span><span class="pct">14%</span></div>
+            <div class="spend-row"><span class="spend-dot" style="background: var(--warn);"></span><span class="label">YouTube</span><span class="v">$12.70</span><span class="pct">10%</span></div>
+            <div class="spend-row"><span class="spend-dot" style="background: var(--fg-dim);"></span><span class="label">Other</span><span class="v">$5.08</span><span class="pct">4%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section"><div><h2 style="font-size: 14px; font-family: var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted);">Running</h2></div></div>
+
+      <div class="receipt" data-running="true">
+        <div class="r-head">
+          <div class="r-id"><span class="hash">#</span>ORD-10482</div>
+          <div class="r-ts">2026-11-19 · 09:08:42 UTC · 41m ago</div>
+        </div>
+        <div class="r-body">
+          <div class="r-svc">
+            <span class="svc-id-inline">#8121</span><span style="color: var(--accent-text); font-size: 10px; margin-right: 4px;">[OWN]</span>Steam Broadcast Viewers · 2h · Realistic
+            <a class="r-link" href="#">https://steamcommunity.com/broadcast/watch/76561198044739662</a>
+          </div>
+          <div class="r-cost">$0.72<div class="u">Charge</div></div>
+        </div>
+        <div class="r-sep"></div>
+        <div class="glyph-bar" data-running="true">[<span class="fill">█████████░░░░░░░░░░░░░░░░░</span>]<span class="p">34%</span></div>
+        <div class="timeline">
+          <div class="tl-step" data-s="done">✓ Paid</div><span class="tl-arrow">→</span>
+          <div class="tl-step" data-s="done">✓ Queued</div><span class="tl-arrow">→</span>
+          <div class="tl-step" data-s="current">● Running</div><span class="tl-arrow">→</span>
+          <div class="tl-step">Complete</div>
+        </div>
+        <div class="r-foot">
+          <div class="r-meta">
+            <span><b class="l">Qty</b> <span class="v">200</span></span>
+            <span><b class="l">Start</b> <span class="v">68</span></span>
+            <span><b class="l">Delivered</b> <span class="v">68 → 136</span></span>
+            <span><b class="l">Remains</b> <span class="v">64</span></span>
+          </div>
+          <div class="r-acts">
+            <button class="btn btn-xs">Details</button>
+            <button class="btn btn-xs btn-danger" onclick="cancelOrder(this, 10482)">✕ Cancel · refund $0.47</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="receipt" data-running="true">
+        <div class="r-head">
+          <div class="r-id"><span class="hash">#</span>ORD-10479</div>
+          <div class="r-ts">2026-11-14 · 09:12:04 UTC · 5d ago</div>
+        </div>
+        <div class="r-body">
+          <div class="r-svc">
+            <span class="svc-id-inline">#8122</span><span style="color: var(--accent-text); font-size: 10px; margin-right: 4px;">[OWN]</span>Steam Idle Hours · 8 games (CS2, Dota 2, ...)
+            <a class="r-link" href="#">krasko · self account</a>
+          </div>
+          <div class="r-cost">$8.40<div class="u">Charge</div></div>
+        </div>
+        <div class="r-sep"></div>
+        <div class="glyph-bar" data-running="true">[<span class="fill">██████████████████░░░░░░░░</span>]<span class="p">70%</span></div>
+        <div class="timeline">
+          <div class="tl-step" data-s="done">✓ Paid</div><span class="tl-arrow">→</span>
+          <div class="tl-step" data-s="done">✓ Queued</div><span class="tl-arrow">→</span>
+          <div class="tl-step" data-s="current">● Running</div><span class="tl-arrow">→</span>
+          <div class="tl-step">Complete</div>
+        </div>
+        <div class="r-foot">
+          <div class="r-meta">
+            <span><b class="l">Qty</b> <span class="v">168h</span></span>
+            <span><b class="l">Elapsed</b> <span class="v">118h</span></span>
+            <span><b class="l">ETA</b> <span class="v">in 2d 2h</span></span>
+          </div>
+          <div class="r-acts">
+            <button class="btn btn-xs">Details</button>
+            <button class="btn btn-xs btn-danger" onclick="cancelOrder(this, 10479)">✕ Cancel · refund $2.52</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= ORDERS ======= -->
+    <section class="view" data-view-id="orders">
+      <div class="section">
+        <div><h2>Orders</h2><div class="sub">38 total · 2 running · 1 queued · 35 complete</div></div>
+        <div style="display: flex; gap: 8px;"><button class="btn">Export CSV</button><button class="btn btn-primary" onclick="go('services')">+ Place order</button></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab" data-sel="true">All <span class="c">38</span></button>
+        <button class="tab">Pending <span class="c">1</span></button>
+        <button class="tab">Running <span class="c">2</span></button>
+        <button class="tab">Completed <span class="c">33</span></button>
+        <button class="tab">Partial <span class="c">1</span></button>
+        <button class="tab">Canceled <span class="c">1</span></button>
+      </div>
+
+      <div class="receipt">
+        <div class="r-head">
+          <div class="r-id"><span class="hash">#</span>ORD-147576403</div>
+          <div class="r-ts">2026-11-18 · 14:20:28 UTC</div>
+        </div>
+        <div class="r-body">
+          <div class="r-svc">
+            <span class="svc-id-inline">#5954</span>TikTok Comment Likes · NO REFILL · 1k/day · 0-1hrs
+            <a class="r-link" href="#">https://vt.tiktok.com/ZSk6tyrfA/</a>
+          </div>
+          <div class="r-cost">$2.42<div class="u">Charge</div></div>
+        </div>
+        <div class="r-sep"></div>
+        <div class="timeline">
+          <div class="tl-step" data-s="done">✓ Paid</div><span class="tl-arrow">→</span>
+          <div class="tl-step" data-s="done">✓ Queued</div><span class="tl-arrow">→</span>
+          <div class="tl-step" data-s="done">✓ Running</div><span class="tl-arrow">→</span>
+          <div class="tl-step" data-s="done">✓ Complete</div>
+        </div>
+        <div class="r-foot">
+          <div class="r-meta">
+            <span><b class="l">Qty</b> <span class="v">10,000</span></span>
+            <span><b class="l">Start</b> <span class="v">6,825</span></span>
+            <span><b class="l">Delivered</b> <span class="v">10,000</span></span>
+            <span><b class="l">Took</b> <span class="v">47 min</span></span>
+          </div>
+          <div class="r-acts">
+            <button class="btn btn-xs">Invoice</button>
+            <button class="btn btn-xs">⟳ Order again</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="receipt">
+        <div class="r-head">
+          <div class="r-id"><span class="hash">#</span>ORD-10484</div>
+          <div class="r-ts">2026-11-16 · 12:21:42 UTC</div>
+        </div>
+        <div class="r-body">
+          <div class="r-svc">
+            <span class="svc-id-inline">#8101</span><span style="color: var(--accent-text); font-size: 10px; margin-right: 4px;">[OWN]</span>Steam Profile Comments · L10+ · PV · R30
+            <a class="r-link" href="#">steamcommunity.com/profiles/76561198044739662</a>
+          </div>
+          <div class="r-cost">$0.90<div class="u">Charge</div></div>
+        </div>
+        <div class="r-sep"></div>
+        <div class="glyph-bar">[<span class="fill">████████████████████░░░░░░</span>]<span class="p">80% · 16 dropped</span></div>
+        <div class="timeline">
+          <div class="tl-step" data-s="done">✓ Paid</div><span class="tl-arrow">→</span>
+          <div class="tl-step" data-s="done">✓ Running</div><span class="tl-arrow">→</span>
+          <div class="tl-step" data-s="done">✓ Complete</div><span class="tl-arrow">→</span>
+          <div class="tl-step" data-s="current">● Partial · refill available</div>
+        </div>
+        <div class="r-foot">
+          <div class="r-meta">
+            <span><b class="l">Qty</b> <span class="v">500</span></span>
+            <span><b class="l">Start</b> <span class="v">418</span></span>
+            <span><b class="l">Delivered</b> <span class="v">918 → 902</span></span>
+            <span><b class="l">Refill left</b> <span class="v">28 days</span></span>
+          </div>
+          <div class="r-acts">
+            <button class="btn btn-xs">Dispute</button>
+            <button class="btn btn-xs btn-primary" onclick="toast('Refill queued', 'ORD-10484 will re-top-up 16 drops')">⟲ Refill free</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="receipt">
+        <div class="r-head">
+          <div class="r-id"><span class="hash">#</span>ORD-10474</div>
+          <div class="r-ts">2026-11-14 · 16:34:11 UTC</div>
+        </div>
+        <div class="r-body">
+          <div class="r-svc">
+            <span class="svc-id-inline">#5952</span>TikTok Comment Likes · REFILL 30D · 10k/day · INSTANT
+            <a class="r-link" href="#">https://vt.tiktok.com/ZSjvuUSaf/</a>
+          </div>
+          <div class="r-cost" style="color: var(--danger);">—$0.00<div class="u">Refunded</div></div>
+        </div>
+        <div class="r-sep"></div>
+        <div class="timeline">
+          <div class="tl-step" data-s="done">✓ Paid</div><span class="tl-arrow">→</span>
+          <div class="tl-step" data-s="done">✓ Queued</div><span class="tl-arrow">→</span>
+          <div class="tl-step" data-s="failed">✕ Canceled · link expired</div>
+        </div>
+        <div class="r-foot">
+          <div class="r-meta">
+            <span><b class="l">Qty</b> <span class="v">2,000</span></span>
+            <span><b class="l">Delivered</b> <span class="v">0</span></span>
+            <span><b class="l">Refund</b> <span class="v" style="color: var(--good);">+$4.00 to balance</span></span>
+          </div>
+          <div class="r-acts"><button class="btn btn-xs">⟳ Order again</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= DEPOSIT ======= -->
+    <section class="view" data-view-id="deposit">
+      <div class="section"><div><h2>Deposit</h2><div class="sub">Add funds · instant credit on 1 confirmation</div></div></div>
+
+      <div class="wallet primary" style="margin-bottom: 20px;">
+        <div class="wallet-l">Balance <span class="pill pill-good">● Encrypted</span> <span class="pill pill-accent">★ Up to +15% bonus</span></div>
+        <div class="wallet-v">$42.80</div>
+        <div class="wallet-d">↑ topped up $100 · 3 days ago · auto-credit on 1 confirmation</div>
+      </div>
+
+      <div class="dep-grid">
+        <div>
+          <div class="card" style="margin-bottom: 10px;">
+            <h4>Add funds</h4>
+            <div class="exp-field"><label>Amount (USD)</label><input type="number" value="100"></div>
+            <div class="exp-field"><label>You receive · 10% tier</label><input type="text" value="$110.00" readonly style="color: var(--accent-text);"></div>
+            <button class="btn btn-primary" style="width:100%;">Continue to payment →</button>
+          </div>
+          <div class="card">
+            <h4>Bonus tiers</h4>
+            <table class="bonus-tbl">
+              <tr><td>$10 — $49</td><td class="bonus">+2%</td></tr>
+              <tr><td>$50 — $99</td><td class="bonus">+5%</td></tr>
+              <tr><td>$100 — $499</td><td class="bonus">+10%</td></tr>
+              <tr><td>$500 — $999</td><td class="bonus">+12%</td></tr>
+              <tr><td>$1,000+</td><td class="bonus">+15%</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="pay-method" data-open="true">
+            <div class="pay-head" onclick="togglePay(this.parentElement)">
+              <div class="pay-sym" style="color: var(--accent-text);">₿</div>
+              <div><div class="pay-name">Crypto · NOWPayments</div><div class="pay-desc">BTC · LTC · USDT (TRC-20) · ETH · XMR · 0.5% fee</div></div>
+              <span class="pill pill-accent" style="margin-left:auto;">★</span>
+            </div>
+            <div class="pay-body">
+              <select class="filter-search" style="margin-bottom: 10px;"><option>Bitcoin · BTC</option><option>Litecoin · LTC</option><option>USDT · TRC-20</option><option>Ethereum · ETH</option><option>Monero · XMR</option></select>
+              <button class="btn btn-primary" style="width:100%;">Generate address</button>
+            </div>
+          </div>
+          <div class="pay-method" data-open="false">
+            <div class="pay-head" onclick="togglePay(this.parentElement)">
+              <div class="pay-sym" style="color: var(--info);">$</div>
+              <div><div class="pay-name">BigPay · cards (US)</div><div class="pay-desc">Visa, Mastercard, Apple Pay, Google Pay</div></div>
+              <span class="pill pill-good" style="margin-left:auto;">USA</span>
+            </div>
+            <div class="pay-body"><button class="btn btn-primary" style="width:100%;">Pay with BigPay</button></div>
+          </div>
+          <div class="pay-method" data-open="false">
+            <div class="pay-head" onclick="togglePay(this.parentElement)">
+              <div class="pay-sym" style="color: var(--info);">€</div>
+              <div><div class="pay-name">Cardinity · cards (EU)</div><div class="pay-desc">Visa, Mastercard, EU debit</div></div>
+              <span class="pill pill-good" style="margin-left:auto;">EU</span>
+            </div>
+            <div class="pay-body"><button class="btn btn-primary" style="width:100%;">Pay with Cardinity</button></div>
+          </div>
+          <div class="pay-method" data-open="false">
+            <div class="pay-head" onclick="togglePay(this.parentElement)">
+              <div class="pay-sym" style="color: var(--warn);">₣</div>
+              <div><div class="pay-name">Binance Pay</div><div class="pay-desc">Direct · no fees · +15% bonus bump</div></div>
+              <span class="pill pill-accent" style="margin-left:auto;">+15%</span>
+            </div>
+            <div class="pay-body"><button class="btn btn-primary" style="width:100%;">Open Binance Pay</button></div>
+          </div>
+          <div class="pay-method" data-open="false">
+            <div class="pay-head" onclick="togglePay(this.parentElement)">
+              <div class="pay-sym" style="color: var(--violet);">UPI</div>
+              <div><div class="pay-name">PhonePe · UPI</div><div class="pay-desc">India only · instant · scan QR</div></div>
+              <span class="pill pill-good" style="margin-left:auto;">IN</span>
+            </div>
+            <div class="pay-body"><button class="btn btn-primary" style="width:100%;">Generate QR</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= STATUS (public) ======= -->
+    <section class="view" data-view-id="status">
+      <div class="section"><div><h2>System status</h2><div class="sub">Live provider health · SLA · incident log · last 90 days · updated every 60s</div></div></div>
+
+      <div style="border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 20px; background: var(--bg); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+        <div>
+          <div style="font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--good); font-weight: 600; margin-bottom: 4px;">● All systems operational</div>
+          <div style="font-family: var(--f-display); font-size: 20px; font-weight: 600; letter-spacing: -0.02em;">99.74% uptime · last 30 days</div>
+        </div>
+        <div style="display: flex; gap: 20px;">
+          <div><div style="font-family: var(--f-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-muted);">Delivery SLA</div><div style="font-family: var(--f-mono); font-size: 18px; font-weight: 600; color: var(--good);">99.2%</div></div>
+          <div><div style="font-family: var(--f-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-muted);">Avg start</div><div style="font-family: var(--f-mono); font-size: 18px; font-weight: 600;">82s</div></div>
+          <div><div style="font-family: var(--f-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-muted);">Active workers</div><div style="font-family: var(--f-mono); font-size: 18px; font-weight: 600; color: var(--accent-text);">92</div></div>
+        </div>
+      </div>
+
+      <div class="section"><div><h2 style="font-size: 14px; font-family: var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted);">Components · 90-day uptime</h2></div></div>
+
+      <div class="status-grid">
+        <div class="status-card">
+          <div class="head"><div class="name">Own farm · Steam</div><span class="pill pill-good">● 100%</span></div>
+          <div class="uptime-bars" id="bars-own"></div>
+          <div class="status-sub"><span>90 days ago</span><span>today</span></div>
+        </div>
+        <div class="status-card">
+          <div class="head"><div class="name">Peakerr</div><span class="pill pill-good">● 99.8%</span></div>
+          <div class="uptime-bars" id="bars-peak"></div>
+          <div class="status-sub"><span>90 days ago</span><span>today</span></div>
+        </div>
+        <div class="status-card">
+          <div class="head"><div class="name">SMMKings</div><span class="pill pill-good">● 99.2%</span></div>
+          <div class="uptime-bars" id="bars-kings"></div>
+          <div class="status-sub"><span>90 days ago</span><span>today</span></div>
+        </div>
+        <div class="status-card">
+          <div class="head"><div class="name">JAP · YouTube specialist</div><span class="pill pill-warn">◐ 96.1%</span></div>
+          <div class="uptime-bars" id="bars-jap"></div>
+          <div class="status-sub"><span>90 days ago</span><span>today</span></div>
+        </div>
+        <div class="status-card">
+          <div class="head"><div class="name">Payment · NOWPayments</div><span class="pill pill-good">● 99.9%</span></div>
+          <div class="uptime-bars" id="bars-pay"></div>
+          <div class="status-sub"><span>90 days ago</span><span>today</span></div>
+        </div>
+        <div class="status-card">
+          <div class="head"><div class="name">API v2</div><span class="pill pill-good">● 100%</span></div>
+          <div class="uptime-bars" id="bars-api"></div>
+          <div class="status-sub"><span>90 days ago</span><span>today</span></div>
+        </div>
+      </div>
+
+      <div class="section"><div><h2 style="font-size: 14px; font-family: var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted);">Incident log</h2></div></div>
+
+      <div class="feed">
+        <div class="feed-row">
+          <div class="feed-plat">!</div>
+          <div class="feed-svc"><strong>JAP degraded</strong> — YouTube Subscriber orders queuing; auto-rerouted to SMMKings backup<br><span style="color: var(--fg-dim); font-size: 10px;">Monitoring · no customer impact</span></div>
+          <div><span class="pill pill-warn">◐ Investigating</span></div>
+          <div class="feed-date">2026-11-19 · 08:12</div>
+        </div>
+        <div class="feed-row">
+          <div class="feed-plat">✓</div>
+          <div class="feed-svc"><strong>NOWPayments intermittent 502s</strong> — resolved by provider at 14:48 UTC<br><span style="color: var(--fg-dim); font-size: 10px;">All queued deposits credited</span></div>
+          <div><span class="pill pill-good">✓ Resolved</span></div>
+          <div class="feed-date">2026-11-18 · 14:48</div>
+        </div>
+        <div class="feed-row">
+          <div class="feed-plat">!</div>
+          <div class="feed-svc"><strong>Peakerr Instagram Followers slowdown</strong> — avg start times elevated to 4 min<br><span style="color: var(--fg-dim); font-size: 10px;">Resolved by provider · no SLA breach</span></div>
+          <div><span class="pill pill-good">✓ Resolved</span></div>
+          <div class="feed-date">2026-11-15 · 11:02</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= CHILD PANELS ======= -->
+    <section class="view" data-view-id="child-panels">
+      <div class="section"><div><h2>Child panels</h2><div class="sub">Launch your own panel · powered by our catalog · you set the markup</div></div><button class="btn btn-primary">+ Create panel</button></div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-l">Your panels</div><div class="stat-v">03</div><div class="stat-d flat">+1 this month</div></div>
+        <div class="stat"><div class="stat-l">Revenue · 30d</div><div class="stat-v">$1,284</div><div class="stat-d up">↑ 44%</div></div>
+        <div class="stat"><div class="stat-l">Your cut · 30d</div><div class="stat-v">$412</div><div class="stat-d flat">32% margin</div></div>
+        <div class="stat"><div class="stat-l">Orders routed</div><div class="stat-v">8,142</div><div class="stat-d up">↑ 28%</div></div>
+      </div>
+
+      <div class="panel-tiles">
+        <div class="panel-tile">
+          <div class="panel-domain">smmbeast.store</div><div class="panel-sub">White-label · own branding · 4 mo ago</div>
+          <div class="panel-row"><span class="l">Markup</span><span>+35%</span></div>
+          <div class="panel-row"><span class="l">Orders 30d</span><span>4,208</span></div>
+          <div class="panel-row"><span class="l">Revenue</span><span>$682.00</span></div>
+          <div class="panel-row"><span class="l">Your cut</span><span style="color: var(--good);">+$238.70</span></div>
+          <div style="display: flex; gap: 6px; margin-top: 12px;"><button class="btn btn-xs">Manage</button><span class="pill pill-good" style="margin-left: auto;">● Live</span></div>
+        </div>
+        <div class="panel-tile">
+          <div class="panel-domain">viralhub.co</div><div class="panel-sub">White-label · 2 mo ago</div>
+          <div class="panel-row"><span class="l">Markup</span><span>+28%</span></div>
+          <div class="panel-row"><span class="l">Orders 30d</span><span>2,414</span></div>
+          <div class="panel-row"><span class="l">Revenue</span><span>$412.00</span></div>
+          <div class="panel-row"><span class="l">Your cut</span><span style="color: var(--good);">+$115.40</span></div>
+          <div style="display: flex; gap: 6px; margin-top: 12px;"><button class="btn btn-xs">Manage</button><span class="pill pill-good" style="margin-left: auto;">● Live</span></div>
+        </div>
+        <div class="panel-tile">
+          <div class="panel-domain">boostlab.io</div><div class="panel-sub">API-only · no storefront · 11 days ago</div>
+          <div class="panel-row"><span class="l">Markup</span><span>+40%</span></div>
+          <div class="panel-row"><span class="l">Orders 30d</span><span>1,520</span></div>
+          <div class="panel-row"><span class="l">Revenue</span><span>$190.00</span></div>
+          <div class="panel-row"><span class="l">Your cut</span><span style="color: var(--good);">+$58.00</span></div>
+          <div style="display: flex; gap: 6px; margin-top: 12px;"><button class="btn btn-xs">Manage</button><span class="pill pill-warn" style="margin-left: auto;">◐ Setup</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= AFFILIATES ======= -->
+    <section class="view" data-view-id="affiliates">
+      <div class="section"><div><h2>Affiliates</h2><div class="sub">10% lifetime on every deposit from users you refer</div></div></div>
+      <div class="stats">
+        <div class="stat"><div class="stat-l">Referred</div><div class="stat-v">142</div><div class="stat-d up">+8 this wk</div></div>
+        <div class="stat"><div class="stat-l">Lifetime earned</div><div class="stat-v">$482</div><div class="stat-d flat">pending $42</div></div>
+        <div class="stat"><div class="stat-l">Conversion</div><div class="stat-v">38%</div><div class="stat-d flat">signup → deposit</div></div>
+        <div class="stat"><div class="stat-l">Rate</div><div class="stat-v">10%</div><div class="stat-d flat">on every deposit</div></div>
+      </div>
+      <div class="card">
+        <h4>Your referral link</h4>
+        <div class="exp-field"><label>Share link</label><input type="text" value="https://stack.gg/r/krasko-82f3" readonly></div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button class="btn" onclick="toast('Copied', 'Referral link in clipboard')">Copy</button>
+          <button class="btn">Twitter</button><button class="btn">Telegram</button>
+          <button class="btn btn-primary" style="margin-left: auto;">Withdraw $482</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= API DOCS ======= -->
+    <section class="view" data-view-id="api-docs">
+      <div class="section"><div><h2>API v2</h2><div class="sub">Standard SMM panel schema · integrate panelrunner from your panel or bot</div></div></div>
+      <div class="card" style="margin-bottom: 12px;">
+        <h4>Auth</h4>
+        <p style="color: var(--fg-muted); font-size: 12px; margin: 0 0 12px;">POST form-data to <code style="font-family: var(--f-mono); color: var(--accent-text); background: var(--bg-elev); padding: 1px 6px; border-radius: 3px;">https://stack.gg/api/v2</code> with <code style="font-family: var(--f-mono); color: var(--accent-text); background: var(--bg-elev); padding: 1px 6px; border-radius: 3px;">key</code> + <code style="font-family: var(--f-mono); color: var(--accent-text); background: var(--bg-elev); padding: 1px 6px; border-radius: 3px;">action</code>.</p>
+        <div class="exp-field"><label>Your API key <button class="btn btn-xs" style="margin-left: auto;">⟳ Rotate</button></label><input type="text" value="skg_live_s82k4jhf8s7dkah2j4hdshf7w3hdas" readonly></div>
+        <div class="exp-field" style="margin-bottom: 0;"><label>IP allowlist (optional)</label><input type="text" placeholder="e.g. 203.0.113.42, 198.51.100.0/24"></div>
+      </div>
+      <div class="ep"><div class="ep-head"><span class="ep-method post">POST</span><span class="ep-path">/api/v2 · action=add</span><span class="ep-desc">Create order</span></div>
+<pre class="code"><span class="c"># create an order</span>
+curl -X POST https://stack.gg/api/v2 \
+  -d <span class="s">"key=skg_live_..."</span> \
+  -d <span class="s">"action=add"</span> \
+  -d <span class="s">"service=8101"</span> \
+  -d <span class="s">"link=https://steamcommunity.com/..."</span> \
+  -d <span class="s">"quantity=500"</span>
+
+<span class="c"># response</span>
+{ <span class="k">"order"</span>: 10482 }</pre>
+      </div>
+      <div class="ep"><div class="ep-head"><span class="ep-method">POST</span><span class="ep-path">/api/v2 · action=status</span><span class="ep-desc">Check order</span></div></div>
+      <div class="ep"><div class="ep-head"><span class="ep-method">POST</span><span class="ep-path">/api/v2 · action=services</span><span class="ep-desc">List all services</span></div></div>
+      <div class="ep"><div class="ep-head"><span class="ep-method">POST</span><span class="ep-path">/api/v2 · action=balance</span><span class="ep-desc">Account balance</span></div></div>
+      <div class="ep"><div class="ep-head"><span class="ep-method post">POST</span><span class="ep-path">/api/v2 · action=refill</span><span class="ep-desc">Request refill</span></div></div>
+      <div class="ep"><div class="ep-head"><span class="ep-method post">POST</span><span class="ep-path">/api/v2 · action=cancel</span><span class="ep-desc">Cancel queued order</span></div></div>
+      <div class="ep"><div class="ep-head"><span class="ep-method post">POST</span><span class="ep-path">/api/v2 · action=dripfeed</span><span class="ep-desc">Create drip-feed order</span></div></div>
+      <div class="ep"><div class="ep-head"><span class="ep-method">GET</span><span class="ep-path">/webhooks/orders</span><span class="ep-desc">Subscribe · receive order status changes to your URL</span></div></div>
+    </section>
+
+    <!-- ======= UPDATES ======= -->
+    <section class="view" data-view-id="updates">
+      <div class="section"><div><h2>Catalog updates</h2><div class="sub">136,683 updates · every rate change logged · auto-feed</div></div></div>
+      <div class="filter-bar">
+        <div class="plat-group">
+          <button class="plat" data-sel="true">All</button>
+          <button class="plat">⬆ Rate up</button><button class="plat">⬇ Rate down</button>
+          <button class="plat">★ New</button><button class="plat">● Enabled</button><button class="plat">✕ Disabled</button>
+        </div>
+      </div>
+      <div class="feed">
+        <div class="feed-row"><div class="feed-plat">🎵</div><div class="feed-svc"><span class="svc-id-f">#13587</span>TikTok Followers · REFILL 30D · 1k-10k/day · INSTANT</div><div><span class="pill pill-warn">⬆ Rate +0.19%</span></div><div class="feed-date">2026-11-19 14:22</div></div>
+        <div class="feed-row"><div class="feed-plat">in</div><div class="feed-svc"><span class="svc-id-f">#9248</span>LinkedIn Connection · REFILL 30D · 500/days · INSTANT</div><div><span class="pill pill-good">● Enabled</span></div><div class="feed-date">2026-11-19 14:02</div></div>
+        <div class="feed-row"><div class="feed-plat">📷</div><div class="feed-svc"><span class="svc-id-f">#15561</span>Instagram Followers · REAL · REFILL 30D · 1k-3k/day</div><div><span class="pill pill-accent">★ New</span></div><div class="feed-date">2026-11-19 13:48</div></div>
+        <div class="feed-row"><div class="feed-plat">▶</div><div class="feed-svc"><span class="svc-id-f">#15310</span>YouTube Subscribers · REAL · REFILL 30D · 1k-3k/day</div><div><span class="pill pill-danger">✕ Disabled</span></div><div class="feed-date">2026-11-19 12:14</div></div>
+        <div class="feed-row"><div class="feed-plat">🎮</div><div class="feed-svc"><span class="svc-id-f">#8101</span><span style="color: var(--accent-text); font-size: 10px; margin-right: 4px;">[OWN]</span>Steam Profile Comments · L10+ · PV · R30</div><div><span class="pill pill-accent">★ New</span></div><div class="feed-date">2026-11-19 09:30</div></div>
+      </div>
+    </section>
+
+    <!-- ======= ADMIN: CATALOG ======= -->
+    <section class="view" data-view-id="admin-services">
+      <div class="section"><div><h2>Catalog ops</h2><div class="sub">Admin · 4,210 services · 342 own · 3,868 resold</div></div><div style="display: flex; gap: 8px;"><button class="btn">Sync providers</button><button class="btn btn-primary">+ Own service</button></div></div>
+      <div class="stats">
+        <div class="stat"><div class="stat-l">Own</div><div class="stat-v">342</div><div class="stat-d up">+6 today</div></div>
+        <div class="stat"><div class="stat-l">Resold</div><div class="stat-v">3,868</div><div class="stat-d flat">4 providers</div></div>
+        <div class="stat"><div class="stat-l">Revenue 7d</div><div class="stat-v">$8.4k</div><div class="stat-d up">↑ 18%</div></div>
+        <div class="stat"><div class="stat-l">Margin</div><div class="stat-v">41%</div><div class="stat-d flat">own 78% · resold 32%</div></div>
+      </div>
+      <div class="tabs"><button class="tab" data-sel="true">All</button><button class="tab">Own farm</button><button class="tab">Resold</button><button class="tab">Disabled</button></div>
+      <div class="cat" data-open="true">
+        <div class="cat-head"><div class="cat-path"><span class="p">~</span><span class="p">/</span><span class="s">admin</span><span class="p">/</span><span class="s">catalog</span></div></div>
+        <div class="cat-body">
+          <div class="svc"><div class="svc-row">
+            <button class="svc-star">—</button><div class="svc-id">#8101</div>
+            <div class="svc-name"><span class="own-tag">OWN</span>Steam Profile Comments · L10+ · PV · R30</div>
+            <div class="svc-quality"><span class="q-stars">★★★★★</span><span class="q-n">4.9</span></div>
+            <div class="svc-price" style="color: var(--accent-text);">$1.80<span class="u1">cost $0.40 · +350%</span></div>
+            <div class="svc-min">42</div><div class="svc-max">7d</div><div class="svc-time">live</div>
+          </div></div>
+          <div class="svc"><div class="svc-row">
+            <button class="svc-star">—</button><div class="svc-id">#8121</div>
+            <div class="svc-name"><span class="own-tag">OWN</span>Steam Broadcast Viewers · 2h</div>
+            <div class="svc-quality"><span class="q-stars">★★★★★</span><span class="q-n">5.0</span></div>
+            <div class="svc-price" style="color: var(--accent-text);">$3.60<span class="u1">cost $0.80 · +350%</span></div>
+            <div class="svc-min">18</div><div class="svc-max">7d</div><div class="svc-time">live</div>
+          </div></div>
+          <div class="svc"><div class="svc-row">
+            <button class="svc-star">—</button><div class="svc-id">#3256</div>
+            <div class="svc-name">TikTok Likes · From ADS · R30 <span class="svc-tags"><span class="svc-tag">Peakerr</span></span></div>
+            <div class="svc-quality"><span class="q-stars">★★★★<span class="dim">☆</span></span><span class="q-n">4.4</span></div>
+            <div class="svc-price">$0.56<span class="u1">cost $0.40 · +40%</span></div>
+            <div class="svc-min">812</div><div class="svc-max">7d</div><div class="svc-time">live</div>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= ADMIN: PROVIDERS ======= -->
+    <section class="view" data-view-id="admin-providers">
+      <div class="section"><div><h2>Providers</h2><div class="sub">Admin · upstream panels · routing · uptime</div></div><button class="btn btn-primary">+ Add</button></div>
+      <div class="panel-tiles">
+        <div class="panel-tile"><div class="panel-domain">Peakerr</div><div class="panel-sub">Primary · fastest</div>
+          <div class="panel-row"><span class="l">Balance</span><span>$428.20</span></div>
+          <div class="panel-row"><span class="l">Services</span><span>2,106</span></div>
+          <div class="panel-row"><span class="l">Orders 7d</span><span>4,208</span></div>
+          <div class="panel-row"><span class="l">Uptime</span><span style="color: var(--good);">99.8%</span></div>
+          <div style="margin-top: 12px;"><span class="pill pill-good">● Healthy</span></div>
+        </div>
+        <div class="panel-tile"><div class="panel-domain">SMMKings</div><div class="panel-sub">Secondary</div>
+          <div class="panel-row"><span class="l">Balance</span><span>$182.40</span></div>
+          <div class="panel-row"><span class="l">Services</span><span>1,214</span></div>
+          <div class="panel-row"><span class="l">Orders 7d</span><span>2,042</span></div>
+          <div class="panel-row"><span class="l">Uptime</span><span style="color: var(--good);">99.2%</span></div>
+          <div style="margin-top: 12px;"><span class="pill pill-good">● Healthy</span></div>
+        </div>
+        <div class="panel-tile"><div class="panel-domain">JAP</div><div class="panel-sub">YouTube specialist</div>
+          <div class="panel-row"><span class="l">Balance</span><span>$64.80</span></div>
+          <div class="panel-row"><span class="l">Services</span><span>548</span></div>
+          <div class="panel-row"><span class="l">Orders 7d</span><span>604</span></div>
+          <div class="panel-row"><span class="l">Uptime</span><span style="color: var(--warn);">96.1%</span></div>
+          <div style="margin-top: 12px;"><span class="pill pill-warn">◐ Degraded</span></div>
+        </div>
+        <div class="panel-tile"><div class="panel-domain">SMMFlare</div><div class="panel-sub">Backup</div>
+          <div class="panel-row"><span class="l">Balance</span><span style="color: var(--danger);">$12.40</span></div>
+          <div class="panel-row"><span class="l">Services</span><span>0</span></div>
+          <div class="panel-row"><span class="l">Orders 7d</span><span>0</span></div>
+          <div class="panel-row"><span class="l">Uptime</span><span style="color: var(--danger);">—</span></div>
+          <div style="margin-top: 12px;"><span class="pill pill-danger">✕ Low balance</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= BLOG ======= -->
+    <section class="view" data-view-id="blog">
+      <div class="section"><div><h2>Blog</h2><div class="sub">SEO funnel · markdown posts</div></div></div>
+      <div class="card"><p style="color: var(--fg-muted); font-size: 13px; margin: 0;">Keyword targets: "how to buy real tiktok followers 2026", "cheapest smm panel comparison", "steam profile comment service review".</p></div>
+    </section>
+  </main>
+</div>
+
+<!-- Cmd+K palette -->
+<div class="palette-overlay" id="palette" onclick="if(event.target === this) closePalette()">
+  <div class="palette">
+    <div class="palette-input-wrap">
+      <span style="color: var(--fg-dim); font-family: var(--f-mono);">▸</span>
+      <input class="palette-input" placeholder="Jump to service, order, page..." autocomplete="off" oninput="filterPalette(this)" id="palette-input">
+      <span class="palette-hint">esc to close</span>
+    </div>
+    <div class="palette-group">
+      <div class="palette-group-l">Services · own</div>
+      <div class="palette-item" onclick="closePalette(); go('services');"><span class="p-id">#8101</span><span class="p-name">[OWN] Steam Profile Comments · L10+ PV</span><span class="p-price">$1.80/k</span></div>
+      <div class="palette-item" onclick="closePalette(); go('services');"><span class="p-id">#8121</span><span class="p-name">[OWN] Steam Broadcast Viewers · 2h</span><span class="p-price">$3.60/k</span></div>
+      <div class="palette-item" onclick="closePalette(); go('services');"><span class="p-id">#8122</span><span class="p-name">[OWN] Steam Idle Hours · 24h</span><span class="p-price">$1.20/d</span></div>
+    </div>
+    <div class="palette-group">
+      <div class="palette-group-l">Pages</div>
+      <div class="palette-item" onclick="closePalette(); go('dash');"><span class="p-id">⌘</span><span class="p-name">Dashboard</span><span class="p-price" style="color: var(--fg-dim);">G D</span></div>
+      <div class="palette-item" onclick="closePalette(); go('orders');"><span class="p-id">⌘</span><span class="p-name">Orders</span><span class="p-price" style="color: var(--fg-dim);">G O</span></div>
+      <div class="palette-item" onclick="closePalette(); go('mass');"><span class="p-id">⌘</span><span class="p-name">Mass order</span><span class="p-price" style="color: var(--fg-dim);">G M</span></div>
+      <div class="palette-item" onclick="closePalette(); go('status');"><span class="p-id">⌘</span><span class="p-name">System status</span><span class="p-price" style="color: var(--fg-dim);">G S</span></div>
+      <div class="palette-item" onclick="closePalette(); go('deposit');"><span class="p-id">⌘</span><span class="p-name">Add funds</span><span class="p-price" style="color: var(--fg-dim);">G +</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Shortcut overlay -->
+<div class="sc-overlay" id="sc" onclick="if(event.target === this) closeShortcuts()">
+  <div class="sc-panel">
+    <div class="sc-head">
+      <div class="sc-title">Keyboard shortcuts</div>
+      <button class="btn btn-xs" onclick="closeShortcuts()">esc</button>
+    </div>
+    <div class="sc-body">
+      <div class="sc-group-l">Navigation</div>
+      <div class="sc-item"><span>Open command palette</span><span class="sc-keys"><span class="kbd">⌘</span><span class="kbd">K</span></span></div>
+      <div class="sc-item"><span>Go to Dashboard</span><span class="sc-keys"><span class="kbd">G</span><span class="kbd">D</span></span></div>
+      <div class="sc-item"><span>Go to Orders</span><span class="sc-keys"><span class="kbd">G</span><span class="kbd">O</span></span></div>
+      <div class="sc-item"><span>Go to Catalog</span><span class="sc-keys"><span class="kbd">G</span><span class="kbd">C</span></span></div>
+      <div class="sc-item"><span>Go to Mass order</span><span class="sc-keys"><span class="kbd">G</span><span class="kbd">M</span></span></div>
+      <div class="sc-item"><span>Go to System status</span><span class="sc-keys"><span class="kbd">G</span><span class="kbd">S</span></span></div>
+      <div class="sc-group-l">Actions</div>
+      <div class="sc-item"><span>Submit focused order</span><span class="sc-keys"><span class="kbd">⌘</span><span class="kbd">↵</span></span></div>
+      <div class="sc-item"><span>Toggle notifications</span><span class="sc-keys"><span class="kbd">N</span></span></div>
+      <div class="sc-item"><span>Toggle theme</span><span class="sc-keys"><span class="kbd">⌘</span><span class="kbd">T</span></span></div>
+      <div class="sc-group-l">This menu</div>
+      <div class="sc-item"><span>Show shortcuts</span><span class="sc-keys"><span class="kbd">?</span></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications dropdown -->
+<div class="notif-dd" id="notif-dd">
+  <div class="notif-head">
+    <div class="notif-title">Notifications · 3 unread</div>
+    <div class="notif-mark" onclick="markAllRead()">Mark all read</div>
+  </div>
+  <div class="notif-list">
+    <div class="notif-item" data-unread="true">
+      <div class="dot"></div>
+      <div><div class="notif-body"><strong>ORD-10484</strong> is refillable · 16 drops detected</div><div class="notif-time">2 min ago</div></div>
+    </div>
+    <div class="notif-item" data-unread="true">
+      <div class="dot"></div>
+      <div><div class="notif-body"><strong>ORD-10482</strong> hit 34% delivery · on track</div><div class="notif-time">18 min ago</div></div>
+    </div>
+    <div class="notif-item" data-unread="true">
+      <div class="dot"></div>
+      <div><div class="notif-body">Deposit of $100 confirmed · +$10 bonus credited</div><div class="notif-time">3 hours ago</div></div>
+    </div>
+    <div class="notif-item" data-unread="false">
+      <div class="dot"></div>
+      <div><div class="notif-body">New service in catalog: <strong>#8103 Steam Group Followers</strong></div><div class="notif-time">yesterday</div></div>
+    </div>
+    <div class="notif-item" data-unread="false">
+      <div class="dot"></div>
+      <div><div class="notif-body">Weekly report: 14,920 units delivered · +22%</div><div class="notif-time">2 days ago</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Compare tray -->
+<div class="cmp-tray" id="cmp-tray">
+  <span class="n" id="cmp-tray-n">0</span>
+  <span class="ids" id="cmp-tray-ids">no services selected</span>
+  <button class="btn btn-xs" onclick="clearCompare()">Clear</button>
+  <button class="btn btn-xs btn-primary" onclick="go('compare')">⚖ Compare →</button>
+</div>
+
+<!-- Toasts -->
+<div id="toast-wrap"></div>
+
+<button class="tg-float">✈ Telegram</button>
+<button class="theme-toggle" onclick="toggleTheme()">◐ Theme</button>
+
+<script>
+  function go(view) {
+    document.querySelectorAll('.view').forEach(v => v.dataset.active = (v.dataset.viewId === view).toString());
+    document.querySelectorAll('.nav-btn').forEach(b => { if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    document.querySelectorAll('.nav-links a').forEach(a => a.removeAttribute('aria-current'));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    closeNotif();
+  }
+  document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
+  document.querySelectorAll('.plat').forEach(p => p.addEventListener('click', () => { p.parentElement.querySelectorAll('.plat').forEach(x => x.dataset.sel = 'false'); p.dataset.sel = 'true'; }));
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { t.parentElement.querySelectorAll('.tab').forEach(x => x.dataset.sel = 'false'); t.dataset.sel = 'true'; }));
+
+  function toggleCat(el) { const c = el.parentElement; c.dataset.open = (c.dataset.open === 'false').toString(); }
+  function toggleSvc(el, ev) {
+    if (ev && (ev.target.classList.contains('svc-star') || ev.target.classList.contains('svc-cmp'))) return;
+    const was = el.dataset.open === 'true';
+    el.parentElement.querySelectorAll('.svc').forEach(s => s.dataset.open = 'false');
+    el.dataset.open = (!was).toString();
+  }
+  function toggleStar(ev, el) {
+    ev.stopPropagation();
+    const on = el.dataset.on === 'true';
+    el.dataset.on = (!on).toString();
+    el.textContent = !on ? '★' : '☆';
+    toast(on ? 'Removed from pinned' : 'Pinned', on ? '' : 'Shows at top of catalog');
+  }
+  function togglePay(el) { el.dataset.open = (el.dataset.open === 'false').toString(); }
+  function toggleAdv(btn, key) {
+    const on = btn.dataset.on === 'true';
+    btn.dataset.on = (!on).toString();
+    const panel = btn.closest('.svc-exp').querySelector(`.adv-panel[data-key="${key}"]`);
+    if (panel) panel.dataset.open = (!on).toString();
+  }
+  function updExpSummary(input) {
+    const q = Math.max(10, Number(input.value) || 0);
+    const total = (q * 0.0018).toFixed(2);
+    const sum = input.closest('.svc-exp').querySelector('.exp-summary');
+    sum.querySelectorAll('.r .v')[0].textContent = q.toLocaleString();
+    sum.querySelector('.total .v').textContent = '$' + total;
+  }
+
+  function submitOrder() { toast('Order placed', 'ORD-10485 · $0.90 · starts ~90s'); }
+  function submitMass() { toast('4 orders placed', 'Total $5.68 charged · all queued'); }
+  function cancelOrder(btn, id) {
+    toast('Cancel queued', `ORD-${id} · partial refund to balance`, 'ok');
+    btn.closest('.receipt').style.opacity = '0.5';
+  }
+
+  // palette
+  function openPalette() { document.getElementById('palette').dataset.open = 'true'; setTimeout(() => document.getElementById('palette-input').focus(), 50); }
+  function closePalette() { document.getElementById('palette').dataset.open = 'false'; document.getElementById('palette-input').value = ''; document.querySelectorAll('.palette-item').forEach(i => i.style.display = ''); }
+  function filterPalette(input) { const q = input.value.toLowerCase(); document.querySelectorAll('.palette-item').forEach(i => { i.style.display = i.textContent.toLowerCase().includes(q) ? '' : 'none'; }); }
+
+  // shortcuts
+  function openShortcuts() { document.getElementById('sc').dataset.open = 'true'; }
+  function closeShortcuts() { document.getElementById('sc').dataset.open = 'false'; }
+
+  // notifications
+  function toggleNotif(ev) { ev.stopPropagation(); const dd = document.getElementById('notif-dd'); dd.dataset.open = (dd.dataset.open !== 'true').toString(); }
+  function closeNotif() { document.getElementById('notif-dd').dataset.open = 'false'; }
+  function markAllRead() {
+    document.querySelectorAll('.notif-item').forEach(i => i.dataset.unread = 'false');
+    document.querySelector('.notif-title').textContent = 'Notifications · 0 unread';
+    const dot = document.querySelector('#notif-btn .badge-dot'); if (dot) dot.style.display = 'none';
+    toast('Marked all read');
+  }
+  document.addEventListener('click', e => {
+    const dd = document.getElementById('notif-dd');
+    if (dd.dataset.open === 'true' && !dd.contains(e.target) && e.target.closest('#notif-btn') == null) closeNotif();
+  });
+
+  // toasts
+  function toast(title, desc, kind) {
+    const wrap = document.getElementById('toast-wrap');
+    const el = document.createElement('div');
+    el.className = 'toast' + (kind === 'err' ? ' err' : '');
+    el.innerHTML = `<div class="ic">${kind === 'err' ? '✕' : '✓'}</div><div class="body"><div class="title">${title}</div>${desc ? `<div class="desc">${desc}</div>` : ''}</div>`;
+    wrap.appendChild(el);
+    setTimeout(() => { el.style.transition = 'opacity 200ms'; el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 3000);
+  }
+
+  // compare state
+  const cmpSet = new Set();
+  function toggleCmp(ev, el) {
+    ev.stopPropagation();
+    const id = el.dataset.id;
+    const on = el.dataset.on === 'true';
+    el.dataset.on = (!on).toString();
+    if (on) cmpSet.delete(id); else cmpSet.add(id);
+    updateCmpTray();
+  }
+  function clearCompare() {
+    cmpSet.clear();
+    document.querySelectorAll('.svc-cmp').forEach(c => c.dataset.on = 'false');
+    updateCmpTray();
+  }
+  function updateCmpTray() {
+    const tray = document.getElementById('cmp-tray');
+    const n = cmpSet.size;
+    document.getElementById('cmp-count').textContent = n;
+    tray.dataset.open = (n >= 2).toString();
+    document.getElementById('cmp-tray-n').textContent = n + ' selected';
+    document.getElementById('cmp-tray-ids').textContent = Array.from(cmpSet).join(' · ');
+  }
+
+  // uptime bars (90 days)
+  function fillBars(id, pattern) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    for (let i = 0; i < 90; i++) {
+      const b = document.createElement('div');
+      b.className = 'uptime-bar';
+      if (pattern(i)) b.classList.add(pattern(i));
+      el.appendChild(b);
+    }
+  }
+  fillBars('bars-own', () => '');
+  fillBars('bars-peak', i => (i === 12 || i === 47) ? 'warn' : '');
+  fillBars('bars-kings', i => (i === 3 || i === 22 || i === 54) ? 'warn' : '');
+  fillBars('bars-jap', i => (i === 1 || i === 8) ? 'bad' : (i < 4 ? 'warn' : ''));
+  fillBars('bars-pay', i => i === 5 ? 'warn' : '');
+  fillBars('bars-api', () => '');
+
+  // keybindings
+  let gPending = false;
+  let gTimer = null;
+  window.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 't') { e.preventDefault(); toggleTheme(); return; }
+    if (e.key === 'Escape') { closePalette(); closeShortcuts(); closeNotif(); return; }
+    if (e.target.matches('input, textarea, select')) return;
+    if (e.key === '?' || (e.shiftKey && e.key === '/')) { e.preventDefault(); openShortcuts(); return; }
+    if (e.key.toLowerCase() === 'n') { toggleNotif({ stopPropagation: () => {} }); return; }
+    if (e.key.toLowerCase() === 'g') { gPending = true; clearTimeout(gTimer); gTimer = setTimeout(() => gPending = false, 900); return; }
+    if (gPending) {
+      const k = e.key.toLowerCase();
+      if (k === 'd') go('dash');
+      else if (k === 'o') go('orders');
+      else if (k === 'c') go('services');
+      else if (k === 'm') go('mass');
+      else if (k === 's') go('status');
+      else if (k === '+') go('deposit');
+      gPending = false;
+    }
+  });
+
+  function toggleTheme() {
+    const r = document.documentElement;
+    const cur = r.getAttribute('data-theme');
+    const next = cur === 'light' ? 'dark' : 'light';
+    r.setAttribute('data-theme', next);
+    try { localStorage.setItem('stack_theme', next); } catch (e) {}
+    toast('Theme: ' + next);
+  }
+  try { const saved = localStorage.getItem('stack_theme'); if (saved) document.documentElement.setAttribute('data-theme', saved); } catch (e) {}
+
+  // live ticker
+  let n = 14382947;
+  setInterval(() => { n += Math.floor(Math.random() * 6) + 1; const el = document.getElementById('live-count'); if (el) el.textContent = n.toLocaleString(); }, 1600);
+</script>
